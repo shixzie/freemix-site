@@ -11,11 +11,11 @@ export interface Update {
 export const UPDATES: Update[] = [
   {
     date: '2026-12-17',
-    range: '32f8840..24fc2dd',
+    range: '32f8840..abe8415',
     title: 'Two multiviews, autosave and recovery, richer titles',
     items: [
       'Shows get two independent multiview layouts, each with labels, tally borders, clocks and audio meters, and each can go fullscreen on any display. Clicking a tile sends that input to Preview.',
-      'The daemon autosaves the show on a timer and, after a crash, restores the newest usable autosave. Projects can be appended into the current show, and missing media is relinked by matching file contents, with progress and cancel.',
+      'The daemon autosaves the show on a timer and, after a crash, restores the newest usable autosave. Projects can be appended into the current show, and missing media is relinked by matching file contents, with progress and cancel. Studio can now export, append, relink and open project bundles on the daemon’s machine, and switch the running show to another project when nothing is live.',
       'Titles gain text outlines, shadows and auto-fit, and can play as stingers. Crawls are edited in full from the title editor, and data titles can read HTML tables and RSS or Atom feeds, show local or web images, and format dates for any time zone.',
       'Slow-motion replays keep their sound, replay angles carry live audio, and a blur effect joins the layer effects.',
     ],

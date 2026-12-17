@@ -1,13 +1,13 @@
 {
   "generatedFrom": {
-    "commit": "24fc2ddb",
+    "commit": "abe84154",
     "date": "2026-12-17",
-    "protocol": "2.189"
+    "protocol": "2.191"
   },
   "stats": {
     "crates": 69,
     "apps": 7,
-    "rustLines": 1034951
+    "rustLines": 1042025
   },
   "features": [
     {
