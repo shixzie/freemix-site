@@ -44,7 +44,7 @@ export const PHASES: Phase[] = [
     n: 2, title: 'GPU playback switcher', short: 'GPU switcher', weeks: '10–14 weeks', status: 'building',
     summary: 'The first real pixels: wgpu compositing, file playback, the native studio shell and a program recorder.',
     goals: ['wgpu context, resource pools and render graph', 'Image, colour, bars and file playback', 'Transforms, crop, opacity, layers and colour conversion', 'Native studio with Preview, Program and transitions', 'Master bus, meters, fullscreen output and a fault-tolerant recorder'],
-    now: 'Native compositing, the egui studio console and media playback run today, including gapless media lists, stills, slideshows and PDF or slide decks; the daemon renders Program on the GPU, and four logical outputs each pick their own source, overlays or multiview.',
+    now: 'Native compositing, the egui studio console and media playback run today, including gapless media lists, stills, slideshows and PDF or slide decks; the daemon renders Program on the GPU, and four logical outputs each pick their own source, overlays or multiview, and two multiview layouts with tally, clocks and meters send a clicked tile to Preview.',
     exit: 'A one-hour Basic Show passes on every Tier-1 OS.',
   },
   {
@@ -58,14 +58,14 @@ export const PHASES: Phase[] = [
     n: 4, title: 'Output, stream and headless reliability', short: 'Outputs', weeks: '10–14 weeks', status: 'building',
     summary: 'Streaming, recording and a headless engine you can run as a service and control from a browser.',
     goals: ['RTMP/RTMPS and SRT with five independent destinations', 'Multi-bitrate output and a LAN HLS feed', 'Two recorders, ISO capture and timecode manifests', 'Service mode, health, readiness and support bundles', 'Browser control with roles, pairing and live previews'],
-    now: 'Recorders, stream targets, a paired TLS web gateway for the operator page and phone tally, and daemon CPU, GPU and alert reporting run against the daemon.',
+    now: 'Recorders, stream targets, a paired TLS web gateway for the operator page and phone tally, and daemon CPU, GPU and alert reporting run against the daemon, which now autosaves the show on a timer and recovers the newest autosave after a crash.',
     exit: 'Headless show survives encoder, network and client failures.',
   },
   {
     n: 5, title: 'Graphics, data and automation', short: 'Graphics & automation', weeks: '12–16 weeks', status: 'building',
     summary: 'Titles, data-driven graphics, browser sources, playlists, scripts and every way to trigger them.',
     goals: ['Title scenes with shaping, animation and tickers', 'Title designer and live field editor', 'Isolated browser input with custom CSS', 'Data sources mapped to typed title fields', 'Triggers, macros, sandboxed Wasm scripts, PTZ and telestrator'],
-    now: 'The keyframe title animator, a browser title editor, scoreboards with sport presets, rosters and shot clocks, shared production clocks, data mapping with a preview, cue lists with timed GO, user shortcuts with chords and OSC, sandboxed scripts and VISCA PTZ presets as inputs are in the tree.',
+    now: 'The keyframe title animator, a browser title editor, scoreboards with sport presets, rosters and shot clocks, editable crawls, shared production clocks, data mapping with a preview from spreadsheets, HTML tables and RSS feeds, cue lists with timed GO, user shortcuts with chords and OSC, sandboxed scripts and VISCA PTZ presets as inputs are in the tree.',
     exit: 'Automation scenario resumes from the last revision with no duplicate actions.',
   },
   {
@@ -79,7 +79,7 @@ export const PHASES: Phase[] = [
     n: 7, title: 'Replay and sports', short: 'Replay', weeks: '14–20 weeks', status: 'building',
     summary: 'Eight-camera instant replay with marks, A/B channels, highlights and export during record.',
     goals: ['Rolling segment storage per camera', 'Synchronised eight-source recording', 'Events, marks, tags and lists', 'Replay A/B, jog, shuttle and variable speed', 'Quad view, highlight reels and music beds'],
-    now: 'Up to eight inputs record picture and sound into rolling segments; Replay inputs play events back, jog frame by frame, run playlists and link as an A/B pair; the Replay panel shows every recorded angle of a cued event in one multiview; storage health reaches Studio; and highlight reels with dissolves and a music bed export to MP4. Shuttle and replay transitions are next.',
+    now: 'Up to eight inputs record picture and sound into rolling segments; Replay inputs play events back, jog frame by frame, run playlists and link as an A/B pair; the Replay panel shows every recorded angle of a cued event in one multiview; storage health reaches Studio; slow motion keeps its sound; and highlight reels with dissolves and a music bed export to MP4. Shuttle and replay transitions are next.',
     exit: 'Sports Show scenario passes on certified storage.',
   },
   {

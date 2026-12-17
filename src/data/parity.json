@@ -1,13 +1,13 @@
 {
   "generatedFrom": {
-    "commit": "90cec131",
-    "date": "2026-11-05",
-    "protocol": "2.161"
+    "commit": "abe84154",
+    "date": "2026-12-17",
+    "protocol": "2.191"
   },
   "stats": {
-    "crates": 68,
+    "crates": 69,
     "apps": 7,
-    "rustLines": 980685
+    "rustLines": 1042025
   },
   "features": [
     {
