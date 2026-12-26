@@ -1,0 +1,90 @@
+---
+import Base from '../layouts/Base.astro';
+import StatusBar from '../components/StatusBar.astro';
+import { STATUS, features, generatedFrom } from '../data/ledger';
+import { BEFORE_RELEASE, PHASES } from '../data/phases';
+import { UPDATES } from '../data/updates';
+import { REPO, url } from '../data/site';
+const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+<Base title="Roadmap · FreeMix" description="What stands between FreeMix and a first release, where each of its nine phases is, and what changed recently." current="roadmap">
+  <section class="top dark">
+    <div class="wrap">
+      <h1>Most of it is written. Now it has to meet the real world.</h1>
+      <p>The features largely exist and pass tests on Linux with simulated equipment. Before a first release, FreeMix has to prove itself with graphics cards, cameras and people. There is no release date.</p>
+    </div>
+  </section>
+
+  <section class="band steel">
+    <div class="wrap before">
+      <h2>Before a first release</h2>
+      <ul>{BEFORE_RELEASE.map((b) => <li><h3>{b.title}</h3><p>{b.text}</p></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="head"><h2>The nine phases</h2><p>Work runs on all of them at once. Each small square is one feature: filled works in tests, half is partly connected, empty is groundwork.</p></div>
+      <ol class="phases">
+        {PHASES.map((p) => {
+          const rows = features.filter((f) => f.phase === p.n);
+          return (
+            <li id={`phase-${p.n}`}>
+              <div class="name"><span class="n">{p.n}</span><h3>{p.title}</h3></div>
+              <div class="body">
+                <StatusBar rows={rows} />
+                <p>{p.now}</p>
+                <p class="open"><b>Still open:</b> {p.open}</p>
+                <ul class="rows">{rows.map((f) => <li><a href={url(`features/#${f.id}`)} title={f.capability} aria-label={`${f.capability}: ${STATUS[f.status].label}`}><span class={`lamp ${f.status}`}></span></a></li>)}</ul>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  </section>
+
+  <section class="band log">
+    <div class="wrap">
+      <div class="head"><h2>What changed recently</h2></div>
+      <ol>
+        {UPDATES.slice(0, 6).map((u) => (
+          <li>
+            <div class="when"><time datetime={u.date}>{day(u.date)}</time><a href={`${REPO}/compare/${u.range.replace('..', '...')}`} rel="noopener">See the commits<span class="sr"> up to {day(u.date)}</span></a></div>
+            <div><h3>{u.title}</h3><ul>{u.items.map((t) => <li>{t}</li>)}</ul></div>
+          </li>
+        ))}
+      </ol>
+      <p class="src">Status from the FreeMix ledger at <a href={`${REPO}/commit/${generatedFrom.commit}`} rel="noopener">{generatedFrom.commit}</a>, {day(generatedFrom.date)}. Updates before December 2026 describe the earlier Rust version.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .top { padding-block: clamp(48px, 7vw, 96px); }
+  h1 { font-size: clamp(36px, 6vw, 76px); max-width: 13.5em; }
+  .top p { max-width: 42em; margin: 24px 0 0; font-size: clamp(17px, 1.5vw, 20px); color: #dfe5e7; }
+  ul, ol { list-style: none; margin: 0; padding: 0; }
+  .before { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 28px 56px; }
+  .before li { padding-block: 20px; border-top: 2px solid var(--ink); }
+  .before li:last-child { padding-bottom: 0; }
+  .before p { margin: 6px 0 0; max-width: 40em; }
+  .before h3 { font-size: 24px; }
+
+  .phases > li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 16px 56px; padding-block: 32px; border-top: 2px solid var(--ink); }
+  .name { display: flex; gap: 20px; align-items: flex-start; }
+  .n { font-size: 72px; font-weight: 800; font-stretch: 80%; line-height: 0.78; flex: 0 0 0.62em; }
+  .name h3 { font-size: 26px; }
+  .body p { margin: 16px 0 0; max-width: 42em; } .open { color: var(--ink-2); } .open b { color: var(--ink); }
+  .rows { display: flex; flex-wrap: wrap; margin: 12px 0 0 -8px; }
+  .rows a { display: grid; place-items: center; width: 30px; height: 30px; }
+  .rows a:hover { --lamp-line: var(--red-ink); }
+
+  .log { background: #fff; }
+  .log ol > li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 10px 56px; padding-block: 28px; border-top: 1px solid var(--line); }
+  .when { display: grid; align-content: start; gap: 4px; } time { font-weight: 700; } .when a { width: fit-content; font-size: 16px; color: var(--ink-2); }
+  .log ul { margin-top: 12px; display: grid; gap: 10px; max-width: 44em; }
+  .log ul li { padding-left: 20px; position: relative; } .log ul li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 8px; height: 8px; background: var(--red); }
+  .src { margin: 36px 0 0; font-size: 16px; color: var(--ink-2); max-width: 46em; }
+  @media (max-width: 860px) { .before, .phases > li, .log ol > li { grid-template-columns: minmax(0, 1fr); } .n { font-size: 48px; } }
+</style>

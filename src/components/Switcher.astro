@@ -1,369 +1,114 @@
 ---
-import Sources from './Sources.astro';
-const keys = [
-  { t: 'cut', label: 'Cut', k: 'C' },
-  { t: 'fade', label: 'Fade', k: 'F' },
-  { t: 'wipe', label: 'Wipe', k: 'W' },
-  { t: 'slide', label: 'Slide', k: 'S' },
-  { t: 'zoom', label: 'Zoom', k: 'Z' },
-  { t: 'stinger', label: 'Stinger', k: 'T' },
+// The home page's first screen: a Program monitor with the page title keyed
+// over it, and a working one-mix panel below. The first source is in the HTML,
+// so the page is complete without scripts.
+import Scenes from './Scenes.astro';
+import { REPO, url } from '../data/site';
+const sources = ['Match', 'Concert', 'Studio', 'Road race', 'Bars'];
+const takes = [
+  { t: 'cut', label: 'Cut', key: 'c' }, { t: 'fade', label: 'Fade', key: 'f' }, { t: 'wipe', label: 'Wipe', key: 'w' }, { t: 'slide', label: 'Slide', key: 's' },
 ];
-const inputs = ['stage', 'scene', 'sports', 'bars'];
 ---
-<div class="switcher" data-switcher tabindex="0" aria-label="Interactive switcher demo. Pick an input to preview it, then take it with a transition.">
-  <Sources />
-  <div class="sw-top">
-    <span class="sw-show">Evening Broadcast</span>
-    <span class="pill ready"><i></i>Control ready</span>
-    <span class="sw-rev mono">REV <b data-rev>34</b></span>
-    <span class="sw-spacer"></span>
-    <span class="pill rec"><i></i>REC</span>
-    <span class="pill live"><i></i>LIVE</span>
-    <span class="sw-tc mono" aria-hidden="true"><small>UTC</small> <span data-tc>00:00:00:00</span></span>
-  </div>
-
-  <div class="sw-body">
-    <figure class="mon pvw">
-      <figcaption><span class="tag">Preview</span><span data-name="pvw"></span></figcaption>
-      <div class="screen" data-screen="pvw"></div>
-    </figure>
-
-    <div class="trans">
-      <div class="keys" role="group" aria-label="Transitions">
-        {keys.map((k) => (
-          <button type="button" class="key" data-take={k.t} aria-keyshortcuts={k.k}>
-            <span>{k.label}</span><kbd>{k.k}</kbd>
-          </button>
-        ))}
-      </div>
-      <div class="tbar" aria-hidden="true">
-        <div class="tbar-track"><div class="tbar-fill"></div><div class="tbar-handle" data-tbar></div></div>
-        <span class="mono">T-BAR</span>
-      </div>
-      <div class="meters" aria-hidden="true">
-        <div class="meter"><i data-meter></i></div>
-        <div class="meter"><i data-meter></i></div>
-        <span class="mono">MASTER</span>
-      </div>
+<Scenes />
+<section class="sw" data-switcher>
+  <div class="pgm">
+    <div class="screen" data-pgm aria-hidden="true"><svg><use href="#src-1" /></svg></div>
+    <div class="signal" aria-hidden="true"><svg><use href="#src-5" /></svg></div>
+    <div class="super" data-title>
+      <h1>Open software for running a live show</h1>
+      <p>FreeMix switches cameras, mixes sound, adds titles, records and streams. It is in development, and there is no release to download yet.</p>
+      <div class="links"><a class="btn red" href={url('features/')}>See what works</a><a class="btn white" href={REPO} rel="noopener">Source on GitHub</a></div>
     </div>
-
-    <figure class="mon pgm">
-      <figcaption><span class="tag">Program</span><span data-name="pgm"></span></figcaption>
-      <div class="screen" data-screen="pgm"></div>
-    </figure>
   </div>
 
-  <div class="bank" role="group" aria-label="Inputs">
-    {inputs.map((id, i) => (
-      <button type="button" class="tile" data-input={id} aria-keyshortcuts={String(i + 1)}>
-        <span class="thumb" data-thumb={id}></span>
-        <span class="tile-meta"><span class="num mono">{i + 1}</span><span class="tile-name"></span></span>
-      </button>
-    ))}
+  <div class="panel" data-panel role="group" aria-label="Switcher demo">
+    <div class="pvw"><div class="screen" data-pvw aria-hidden="true"><svg><use href="#src-2" /></svg></div><span class="tag">Preview</span></div>
+    <div class="buses">
+      {(['Program', 'Preview'] as const).map((bus) => (
+        <div class={`bus ${bus.toLowerCase()}`} role="group" aria-label={bus}>
+          <span class="name" aria-hidden="true">{bus}</span>
+          {sources.map((s, i) => (
+            <button type="button" class="key" data-bus={bus.toLowerCase()} data-src={i + 1} aria-pressed={String(i === (bus === 'Program' ? 0 : 1))}>{s}</button>
+          ))}
+        </div>
+      ))}
+    </div>
+    <div class="takes" role="group" aria-label="Transitions">
+      {takes.map((k) => <button type="button" class="key" data-take={k.t} aria-keyshortcuts={k.key}>{k.label}</button>)}
+      <button type="button" class="key dsk" data-dsk aria-pressed="true" aria-keyshortcuts="t">Title</button>
+    </div>
+    <label class="tbar"><span>T-bar</span><input type="range" min="0" max="100" value="0" data-tbar aria-label="T-bar: drag to move the transition by hand" /></label>
+    <p class="tip">Try it: pick a source on Preview, then take it. With a key focused, 1 to 5 choose and C, F, W and S take. The pictures are drawings.</p>
+    <p class="sr" role="status" data-say></p>
   </div>
-  <p class="hint"><span class="dot"></span>Live demo. Click an input to preview it, then take it to Program. Keys 1–4 preview, C cut, F fade.</p>
-</div>
+</section>
 
 <style>
-  .switcher {
-    --pad: clamp(10px, 1.4vw, 18px);
-    position: relative;
-    background: linear-gradient(180deg, rgba(22, 26, 34, 0.92), rgba(12, 14, 19, 0.96));
-    border: 1px solid var(--line-2);
-    border-radius: 18px;
-    padding: var(--pad);
-    box-shadow: 0 60px 120px -40px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.02) inset, 0 1px 0 rgba(255, 255, 255, 0.06) inset;
-    backdrop-filter: blur(10px);
-    outline: none;
+  .screen { position: relative; overflow: hidden; background: #000; }
+  .screen :global(svg), .signal :global(svg) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .pgm { position: relative; display: grid; align-items: end; min-height: clamp(430px, calc(100svh - 292px), 820px); overflow: hidden; }
+  .pgm > .screen { position: absolute; inset: 0; }
+  .signal { position: absolute; inset: 0; clip-path: inset(0 0 0 100%); pointer-events: none; }
+  .super { position: relative; width: min(100%, 1240px); margin-inline: auto; padding: 24px var(--gutter) clamp(24px, 5vh, 56px); transition: transform 0.45s var(--ease), clip-path 0.45s var(--ease); clip-path: inset(0 0 0 0); }
+  .super[data-off] { transform: translateX(-60px); clip-path: inset(0 100% 0 0); visibility: hidden; transition: transform 0.45s var(--ease), clip-path 0.45s var(--ease), visibility 0s 0.45s; }
+  h1 { width: fit-content; max-width: 10.9em; background: var(--ink); color: #fff; padding: 0.32em 0.5em 0.36em; font-size: clamp(32px, 4.4vw, 60px); }
+  .super p { width: fit-content; max-width: 40em; margin: 0; background: #fff; color: var(--ink); padding: 14px 20px; font-size: clamp(16px, 1.4vw, 19px); line-height: 1.45; }
+  .links { display: flex; flex-wrap: wrap; }
+  @media (prefers-reduced-motion: no-preference) {
+    .signal { animation: signal 1.25s var(--ease) both; }
+    @keyframes signal { 0%, 35% { clip-path: inset(0); } 100% { clip-path: inset(0 0 0 100%); } }
+    .super { animation: key-in 0.6s var(--ease) 0.75s backwards; }
+    @keyframes key-in { from { clip-path: inset(0 100% 0 0); } }
   }
-  .switcher:focus-visible { box-shadow: 0 0 0 2px var(--blue-2), 0 60px 120px -40px rgba(0, 0, 0, 0.9); }
-  .sw-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 2px 4px 12px; font-size: 13px; }
-  .sw-show { font-weight: 600; }
-  .sw-spacer { flex: 1; }
-  .sw-rev { color: var(--text-3); font-size: 12px; }
-  .sw-rev b { color: var(--text-2); font-weight: 600; display: inline-block; }
-  .sw-tc { font-size: 15px; font-weight: 600; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
-  .sw-tc small { color: var(--text-3); font-size: 10px; letter-spacing: 0.1em; }
-  .pill { display: inline-flex; align-items: center; gap: 6px; font: 700 10.5px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 8px; border-radius: 6px; border: 1px solid; }
-  .pill i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-  .ready { color: var(--pvw); border-color: rgba(34, 197, 94, 0.4); }
-  .rec { color: #fff; background: var(--pgm); border-color: var(--pgm); }
-  .rec i { animation: blink 1.2s steps(2, jump-none) infinite; }
-  .live { color: var(--amber); border-color: rgba(245, 165, 36, 0.5); }
-  @keyframes blink { 50% { opacity: 0.2 } }
-  @media (max-width: 640px) { .ready, .sw-rev { display: none; } }
 
-  .sw-body { display: grid; grid-template-columns: 1fr minmax(150px, 0.34fr) 1fr; gap: var(--pad); align-items: stretch; }
-  .mon { margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-  .mon figcaption { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--text-2); min-width: 0; }
-  .mon figcaption span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tag { font: 700 10.5px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; padding: 5px 7px; border-radius: 4px; color: #fff; }
-  .pvw .tag { background: #15803d; }
-  .pgm .tag { background: #c62824; }
-  .screen { position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #000; isolation: isolate; }
-  .pvw .screen { box-shadow: 0 0 0 2px var(--pvw), 0 0 30px -6px rgba(34, 197, 94, 0.5); }
-  .pgm .screen { box-shadow: 0 0 0 2px var(--pgm), 0 0 40px -6px rgba(239, 59, 54, 0.55); }
-  .pgm .screen.flash { animation: flash 0.5s var(--ease-out); }
-  @keyframes flash { from { box-shadow: 0 0 0 4px #ff8a86, 0 0 70px 0 rgba(239, 59, 54, 0.9); } }
-  :global(.screen .layer) { position: absolute; inset: 0; }
+  .panel { background: var(--steel); display: grid; grid-template-columns: 230px minmax(0, 1fr) auto auto; gap: 14px 26px; align-items: stretch; padding: 20px max(var(--gutter), calc((100vw - 1240px) / 2 + var(--gutter))) 16px; border-top: 6px solid var(--red); }
+  .pvw { position: relative; outline: 4px solid var(--green); outline-offset: -4px; }
+  .pvw .screen { aspect-ratio: 16 / 9; height: 100%; width: 100%; }
+  .pvw::after { content: ''; position: absolute; inset: 0; border: 4px solid var(--green); }
+  .tag { position: absolute; left: 0; bottom: 0; z-index: 1; background: var(--green); color: #fff; font-size: 13px; font-weight: 650; padding: 4px 10px 5px; }
+  .buses { display: grid; gap: 10px; align-content: center; }
+  .bus { display: grid; grid-template-columns: 66px repeat(5, minmax(0, 1fr)); gap: 8px; align-items: center; }
+  .name { font-size: 14px; font-weight: 600; }
+  .key { min-height: 54px; padding: 4px 6px; border: 0; border-radius: 6px; background: #f7f8f8; color: var(--ink); font: 650 14px/1.1 var(--font); font-stretch: 88%; cursor: pointer; box-shadow: 0 4px 0 #8f999d, 0 6px 9px rgb(20 24 26 / 0.28); transition: transform 0.07s, box-shadow 0.07s, background 0.12s; }
+  .key:hover { background: #fff; }
+  .key:active, .key[aria-pressed='true'], .key.held { transform: translateY(3px); box-shadow: 0 1px 0 #8f999d, 0 2px 4px rgb(20 24 26 / 0.3); }
+  .program .key[aria-pressed='true'] { background: var(--red); color: #fff; box-shadow: 0 1px 0 #8d120c, 0 0 0 3px rgb(227 36 27 / 0.28); }
+  .preview .key[aria-pressed='true'] { background: var(--green); color: #fff; box-shadow: 0 1px 0 #0a5a2e, 0 0 0 3px rgb(18 144 74 / 0.28); }
+  .takes { display: grid; grid-template-columns: repeat(3, 74px); gap: 10px 8px; align-content: center; }
+  .takes .key { background: var(--ink); color: #fff; box-shadow: 0 4px 0 #000, 0 6px 9px rgb(20 24 26 / 0.3); }
+  .takes .key:hover { background: #2c3438; }
+  .takes .key.held { background: var(--red); }
+  .takes .dsk[aria-pressed='true'] { background: #fff; color: var(--ink); box-shadow: 0 1px 0 #8f999d, 0 2px 4px rgb(20 24 26 / 0.3); }
+  .tbar { display: grid; justify-items: center; gap: 4px; font-size: 13px; font-weight: 600; }
+  .tbar input { writing-mode: vertical-lr; appearance: none; width: 56px; height: 104px; margin: 0; background: linear-gradient(var(--ink), var(--ink)) center / 10px 100% no-repeat; cursor: grab; touch-action: none; }
+  .tbar input:active { cursor: grabbing; }
+  .tbar input::-webkit-slider-thumb { appearance: none; width: 56px; height: 26px; border-radius: 5px; background: linear-gradient(#fdfdfd 0 44%, var(--red) 44% 56%, #dfe3e4 56%); box-shadow: 0 4px 8px rgb(20 24 26 / 0.45); }
+  .tbar input::-moz-range-thumb { width: 56px; height: 26px; border: 0; border-radius: 5px; background: linear-gradient(#fdfdfd 0 44%, var(--red) 44% 56%, #dfe3e4 56%); box-shadow: 0 4px 8px rgb(20 24 26 / 0.45); }
+  .tip { grid-column: 1 / -1; margin: 0; font-size: 14px; color: #333c40; }
 
-  .trans { display: grid; grid-template-columns: 1fr auto auto; grid-template-rows: auto 1fr; gap: 10px; padding-top: 25px; }
-  .keys { grid-column: 1; grid-row: 1 / -1; display: grid; grid-template-columns: 1fr; gap: 6px; align-content: start; }
-  .key {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    padding: 9px 10px; border-radius: 8px; border: 1px solid var(--line-2);
-    background: linear-gradient(180deg, #1b2029, #14181f); color: var(--text);
-    font: 600 12.5px/1 var(--font-sans); letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer;
-    transition: transform 0.25s var(--ease-spring), border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  @media (max-width: 1000px) {
+    .panel { grid-template-columns: 190px minmax(0, 1fr) 72px; }
+    .pvw { grid-row: 2; }
+    .buses { grid-column: 1 / -1; }
+    .takes { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   }
-  .key kbd { font: 500 10px/1 var(--font-mono); color: var(--text-3); border: 1px solid var(--line-2); border-radius: 4px; padding: 3px 4px; }
-  .key:hover { border-color: var(--text-3); transform: translateY(-1px); }
-  .key:active { transform: scale(0.97); }
-  .key.on { border-color: var(--blue); background: linear-gradient(180deg, #24448a, #1a3270); box-shadow: 0 0 22px -6px var(--blue); }
-  .key.on kbd { color: #cfe0ff; border-color: rgba(255,255,255,0.3); }
-  .key[data-take='cut'] { color: #ffd9d7; }
-  .tbar, .meters { grid-row: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-  .tbar span, .meters span { font-size: 9px; letter-spacing: 0.12em; color: var(--text-3); writing-mode: vertical-rl; transform: rotate(180deg); }
-  .tbar-track { position: relative; flex: 1; width: 10px; border-radius: 6px; background: #07080b; border: 1px solid var(--line-2); min-height: 120px; }
-  .tbar-fill { position: absolute; inset: 0; border-radius: 6px; background: linear-gradient(to bottom, var(--blue), transparent); opacity: 0; transition: opacity 0.3s; }
-  .switcher.busy .tbar-fill { opacity: 0.5; }
-  .tbar-handle { position: absolute; left: 50%; top: 0; width: 34px; height: 16px; margin-left: -17px; border-radius: 4px;
-    background: linear-gradient(180deg, #e8ecf3, #9aa3b4); box-shadow: 0 4px 10px rgba(0,0,0,0.6), inset 0 -2px 0 rgba(0,0,0,0.25);
-    transform: translateY(calc(var(--t, 0) * (var(--track, 120px) - 16px))); }
-  .tbar-handle::after { content: ''; position: absolute; left: 6px; right: 6px; top: 7px; height: 2px; background: #5b6474; border-radius: 1px; }
-  .meters { flex-direction: column; }
-  .meters { display: grid; grid-template-columns: 6px 6px; grid-template-rows: 1fr auto; column-gap: 3px; row-gap: 8px; justify-items: center; align-items: stretch; }
-  .meters span { grid-column: 1 / -1; }
-  .meter { position: relative; width: 6px; border-radius: 2px; background: #07080b; overflow: hidden; min-height: 120px; }
-  .meter i { position: absolute; inset: 0; transform-origin: bottom; transform: scaleY(0.4);
-    background: linear-gradient(to top, #16a34a 0 62%, #eab308 62% 84%, #ef4444 84%); }
-
-  .bank { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--pad); margin-top: var(--pad); }
-  .tile { position: relative; padding: 0; border: 0; background: var(--panel); border-radius: 8px; cursor: pointer; text-align: left; color: var(--text);
-    box-shadow: 0 0 0 1px var(--line-2); transition: transform 0.35s var(--ease-spring), box-shadow 0.25s; overflow: hidden; }
-  .tile:hover { transform: translateY(-3px); }
-  .tile.is-pvw { box-shadow: 0 0 0 2px var(--pvw); }
-  .tile.is-pgm { box-shadow: 0 0 0 2px var(--pgm); }
-  .thumb { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; }
-  .tile::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; z-index: 2; background: transparent; transition: background 0.2s; }
-  .tile.is-pvw::before { background: var(--pvw); }
-  .tile.is-pgm::before { background: var(--pgm); }
-  .tile-meta { display: flex; align-items: center; gap: 8px; padding: 7px 9px; font-size: 12.5px; }
-  .num { font-size: 10px; color: var(--text-3); border: 1px solid var(--line-2); border-radius: 4px; padding: 2px 5px; }
-  .tile-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .hint { margin: 14px 4px 2px; font-size: 13px; color: var(--text-3); display: flex; gap: 10px; align-items: center; }
-  .hint .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--pvw); box-shadow: 0 0 10px var(--pvw); flex: none; animation: blink 1.6s ease-in-out infinite; }
-
-  /* Stinger wipe band */
-  :global(.stinger-band) { position: absolute; inset: -20% -60%; z-index: 5; pointer-events: none;
-    background: linear-gradient(100deg, transparent 30%, #3b7bff 30% 40%, #9b6bff 40% 52%, #ef3b36 52% 60%, transparent 60%); }
-
-  @media (max-width: 860px) {
-    .sw-body { grid-template-columns: 1fr 1fr; }
-    .trans { grid-column: 1 / -1; grid-row: 2; display: block; padding-top: 0; }
-    .keys { grid-template-columns: repeat(6, 1fr); }
-    .key { justify-content: center; padding: 10px 4px; font-size: 11px; }
-    .key kbd, .tbar, .meters { display: none; }
-  }
-  @media (max-width: 520px) {
-    .keys { grid-template-columns: repeat(3, 1fr); }
-    .bank { grid-template-columns: repeat(2, 1fr); }
-    .hint { font-size: 12px; }
+  @media (max-width: 640px) {
+    .pgm { min-height: min(560px, calc(100svh - 230px)); }
+    .panel { grid-template-columns: minmax(0, 1fr); gap: 14px; padding-top: 14px; }
+    .pvw { display: none; }
+    .bus { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    .name { grid-column: 1 / -1; font-size: 13px; margin-bottom: -4px; }
+    .key { min-height: 48px; font-size: 13px; font-stretch: 76%; padding-inline: 2px; }
+    .takes { gap: 6px; }
+    .tbar { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; }
+    .tbar input { writing-mode: horizontal-tb; width: 100%; height: 44px; background: linear-gradient(var(--ink), var(--ink)) center / 100% 10px no-repeat; }
+    .tbar input::-webkit-slider-thumb { width: 26px; height: 44px; background: linear-gradient(90deg, #fdfdfd 0 44%, var(--red) 44% 56%, #dfe3e4 56%); }
+    .tbar input::-moz-range-thumb { width: 26px; height: 44px; background: linear-gradient(90deg, #fdfdfd 0 44%, var(--red) 44% 56%, #dfe3e4 56%); }
+    .super { padding-inline: 0 16px; }
   }
 </style>
 
 <script>
-  type Take = 'cut' | 'fade' | 'wipe' | 'slide' | 'zoom' | 'stinger';
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  for (const root of document.querySelectorAll<HTMLElement>('[data-switcher]')) {
-    const tpl = (id: string) => root.querySelector<HTMLTemplateElement>(`template[data-source="${id}"]`)!;
-    const nameOf = (id: string) => tpl(id).dataset.name ?? id;
-    const make = (id: string) => {
-      const layer = document.createElement('div');
-      layer.className = 'layer';
-      layer.append(tpl(id).content.cloneNode(true));
-      return layer;
-    };
-    const pvwScreen = root.querySelector<HTMLElement>('[data-screen="pvw"]')!;
-    const pgmScreen = root.querySelector<HTMLElement>('[data-screen="pgm"]')!;
-    const tiles = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-input]'));
-    const ids = tiles.map((t) => t.dataset.input!);
-    const keys = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-take]'));
-    const handle = root.querySelector<HTMLElement>('[data-tbar]')!;
-    const revEl = root.querySelector<HTMLElement>('[data-rev]')!;
-
-    for (const t of tiles) {
-      t.querySelector('[data-thumb]')!.append(make(t.dataset.input!));
-      t.querySelector('.tile-name')!.textContent = nameOf(t.dataset.input!);
-    }
-
-    let pgm = 'stage';
-    let pvw = 'scene';
-    let busy = false;
-    let tbarAtEnd = false;
-    let rev = 34;
-
-    const setScreen = (screen: HTMLElement, id: string) => screen.replaceChildren(make(id));
-    const paint = () => {
-      root.querySelector('[data-name="pvw"]')!.textContent = nameOf(pvw);
-      root.querySelector('[data-name="pgm"]')!.textContent = nameOf(pgm);
-      for (const t of tiles) {
-        t.classList.toggle('is-pgm', t.dataset.input === pgm);
-        t.classList.toggle('is-pvw', t.dataset.input === pvw);
-        t.setAttribute('aria-pressed', String(t.dataset.input === pvw));
-      }
-    };
-    const bump = () => {
-      revEl.textContent = String(++rev);
-      revEl.animate([{ transform: 'translateY(-60%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.16,1,.3,1)' });
-    };
-    setScreen(pvwScreen, pvw);
-    setScreen(pgmScreen, pgm);
-    paint();
-
-    const preview = (id: string) => {
-      if (busy || id === pvw) return;
-      if (id === pgm) return;
-      pvw = id;
-      const layer = make(id);
-      pvwScreen.append(layer);
-      layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 }).finished.then(() => pvwScreen.replaceChildren(layer));
-      bump();
-      paint();
-    };
-
-    const take = async (type: Take) => {
-      if (busy) return;
-      busy = true;
-      root.classList.add('busy');
-      keys.forEach((k) => k.classList.toggle('on', k.dataset.take === type));
-      const effective: Take = reduced ? 'cut' : type;
-      const dur = effective === 'cut' ? 0 : effective === 'stinger' ? 1100 : 750;
-      const old = pgmScreen.firstElementChild as HTMLElement;
-      const next = make(pvw);
-      pgmScreen.append(next);
-      const ease = 'cubic-bezier(.65,0,.35,1)';
-      const opts: KeyframeAnimationOptions = { duration: dur, easing: ease, fill: 'both' };
-      const anims: Animation[] = [];
-
-      const from = tbarAtEnd ? 1 : 0;
-      const to = 1 - from;
-      handle.style.setProperty('--track', `${handle.parentElement!.clientHeight}px`);
-      if (dur) {
-        anims.push(handle.animate([{ '--t': from } as Keyframe, { '--t': to } as Keyframe], opts));
-        // Fallback for engines without registered custom properties: move with transform directly.
-        handle.style.setProperty('--t', String(to));
-      } else {
-        handle.style.setProperty('--t', String(to));
-      }
-
-      switch (effective) {
-        case 'fade':
-          anims.push(next.animate([{ opacity: 0 }, { opacity: 1 }], opts));
-          break;
-        case 'wipe':
-          anims.push(next.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }], opts));
-          break;
-        case 'slide':
-          anims.push(old.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-100%)' }], opts));
-          anims.push(next.animate([{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }], opts));
-          break;
-        case 'zoom':
-          anims.push(old.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.6)', opacity: 0 }], opts));
-          anims.push(next.animate([{ transform: 'scale(0.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { ...opts, easing: 'cubic-bezier(.16,1,.3,1)' }));
-          break;
-        case 'stinger': {
-          // The band covers the frame; the cut happens under it at the cut point.
-          const band = document.createElement('div');
-          band.className = 'stinger-band';
-          pgmScreen.append(band);
-          next.style.opacity = '0';
-          anims.push(band.animate([{ transform: 'translateX(-110%) skewX(-8deg)' }, { transform: 'translateX(110%) skewX(-8deg)' }], { duration: dur, easing: 'cubic-bezier(.7,0,.3,1)' }));
-          setTimeout(() => (next.style.opacity = '1'), dur * 0.48);
-          anims[anims.length - 1].finished.then(() => band.remove());
-          break;
-        }
-      }
-      await Promise.all(anims.map((a) => a.finished.catch(() => {})));
-      anims.forEach((a) => a.cancel());
-      handle.style.setProperty('--t', String(to));
-      tbarAtEnd = !tbarAtEnd;
-      old.remove();
-      pgmScreen.classList.remove('flash');
-      void pgmScreen.offsetWidth;
-      pgmScreen.classList.add('flash');
-
-      // Like the studio, the outgoing Program becomes the new Preview.
-      [pgm, pvw] = [pvw, pgm];
-      setScreen(pvwScreen, pvw);
-      bump();
-      paint();
-      root.classList.remove('busy');
-      busy = false;
-    };
-
-    // Autoplay a show until the visitor takes over.
-    const order: Take[] = ['fade', 'wipe', 'stinger', 'slide', 'zoom', 'cut'];
-    let step = 0;
-    let idleUntil = 0;
-    let visible = true;
-    const user = () => (idleUntil = performance.now() + 12000);
-    const loop = async () => {
-      if (!reduced && visible && !document.hidden && !busy && performance.now() > idleUntil) {
-        const choices = ids.filter((id) => id !== pgm && id !== pvw);
-        preview(choices[step % choices.length]);
-        await new Promise((r) => setTimeout(r, 900));
-        if (performance.now() > idleUntil) await take(order[step % order.length]);
-        step++;
-      }
-      setTimeout(loop, 2200);
-    };
-    new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(root);
-    setTimeout(loop, 1800);
-
-    tiles.forEach((t) => t.addEventListener('click', () => { user(); preview(t.dataset.input!); }));
-    keys.forEach((k) => k.addEventListener('click', () => { user(); take(k.dataset.take as Take); }));
-
-    let hovered = false;
-    root.addEventListener('pointerenter', () => (hovered = true));
-    root.addEventListener('pointerleave', () => (hovered = false));
-    const map: Record<string, Take> = { c: 'cut', f: 'fade', w: 'wipe', s: 'slide', z: 'zoom', t: 'stinger' };
-    addEventListener('keydown', (e) => {
-      if (!(hovered || root.contains(document.activeElement)) || e.metaKey || e.ctrlKey || e.altKey) return;
-      const k = e.key.toLowerCase();
-      const n = Number(k);
-      if (n >= 1 && n <= ids.length) { user(); preview(ids[n - 1]); e.preventDefault(); }
-      else if (map[k]) { user(); take(map[k]); e.preventDefault(); }
-    });
-
-    // Timecode and match clock.
-    const tc = root.querySelector<HTMLElement>('[data-tc]')!;
-    const pad = (n: number) => String(n).padStart(2, '0');
-    const t0 = performance.now();
-    const m0 = 72 * 60 + 14;
-    const tick = () => {
-      const d = new Date();
-      const ff = Math.floor((d.getMilliseconds() / 1000) * 30);
-      tc.textContent = `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}:${pad(ff)}`;
-      const s = m0 + Math.floor((performance.now() - t0) / 1000);
-      const clock = `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
-      root.querySelectorAll('[data-clock]').forEach((c) => (c.textContent = clock));
-      requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-
-    // Master meters: smoothed noise with fast attack and slow release.
-    const meters = Array.from(root.querySelectorAll<HTMLElement>('[data-meter]'));
-    const lv = meters.map(() => 0.4);
-    setInterval(() => {
-      if (reduced || !visible) return;
-      const base = 0.45 + Math.sin(performance.now() / 700) * 0.15;
-      meters.forEach((m, i) => {
-        const target = Math.min(0.98, base + Math.random() * 0.35);
-        lv[i] = target > lv[i] ? target : lv[i] * 0.9 + target * 0.1;
-        m.style.transform = `scaleY(${lv[i].toFixed(3)})`;
-      });
-    }, 70);
-  }
+  import { initSwitcher } from '../scripts/switcher';
+  document.querySelectorAll<HTMLElement>('[data-switcher]').forEach(initSwitcher);
 </script>

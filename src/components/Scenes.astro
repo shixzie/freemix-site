@@ -1,0 +1,126 @@
+---
+// The drawn sources of the switcher demo, as SVG symbols that every monitor
+// and key can reuse. A small generator with a fixed seed keeps builds stable.
+let seed = 7;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const crowd = Array.from({ length: 34 }, (_, i) => ({ x: i * 50 - 30 + rnd() * 24, y: 800 + rnd() * 46, r: 27 + rnd() * 9, arm: rnd() > 0.62 }));
+const fans = Array.from({ length: 330 }, () => ({ x: rnd() * 1600, y: 262 + rnd() * 118, c: ['#f3d9b8', '#e3241b', '#ffffff', '#2f5d73', '#e8a33a'][Math.floor(rnd() * 5)] }));
+const lamps = Array.from({ length: 15 }, (_, i) => ({ x: (i % 5) * 19, y: Math.floor(i / 5) * 19 }));
+const players = [
+  { x: 560, y: 560, s: 0.8, k: '#ffffff', f: 1 }, { x: 760, y: 500, s: 0.62, k: '#e3241b', f: -1 }, { x: 1010, y: 690, s: 1.3, k: '#ffffff', f: 1 },
+  { x: 1215, y: 650, s: 1.15, k: '#e3241b', f: -1 }, { x: 1330, y: 505, s: 0.64, k: '#ffffff', f: -1 }, { x: 350, y: 500, s: 0.62, k: '#e3241b', f: 1 }, { x: 1470, y: 575, s: 0.88, k: '#e3241b', f: -1 },
+];
+const riders = [
+  { x: 830, y: 610, s: 1.25, c: '#e3241b' }, { x: 925, y: 580, s: 1.1, c: '#f7f4ea' }, { x: 1005, y: 552, s: 0.98, c: '#1c6fb5' }, { x: 1072, y: 528, s: 0.86, c: '#f2b705' }, { x: 1128, y: 507, s: 0.76, c: '#f7f4ea' },
+];
+const bars = ['#bfbfbf', '#bfbf00', '#00bfbf', '#00bf00', '#bf00bf', '#bf0000', '#0000bf'];
+const low = ['#0000bf', '#131313', '#bf00bf', '#131313', '#00bfbf', '#131313', '#bfbfbf'];
+---
+<svg class="defs" width="0" height="0" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4e68" /><stop offset="1" stop-color="#f0a56b" /></linearGradient>
+    <linearGradient id="g-pitch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8f4e" /><stop offset="1" stop-color="#1d6b3b" /></linearGradient>
+    <linearGradient id="g-hall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a0b14" /><stop offset="1" stop-color="#c13a22" /></linearGradient>
+    <linearGradient id="g-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe2a8" stop-opacity="0.85" /><stop offset="1" stop-color="#ffb05c" stop-opacity="0" /></linearGradient>
+    <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fa9d6" /><stop offset="1" stop-color="#d8eef2" /></linearGradient>
+    <linearGradient id="g-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b86a8" /><stop offset="1" stop-color="#1a5f85" /></linearGradient>
+    <linearGradient id="g-wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12606b" /><stop offset="1" stop-color="#0b3d49" /></linearGradient>
+    <linearGradient id="g-screen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7c873" /><stop offset="1" stop-color="#ee7d4b" /></linearGradient>
+
+    <g id="player">
+      <ellipse cx="34" cy="4" rx="58" ry="7" fill="#0c3d20" opacity="0.55" />
+      <path d="M-4-62-20-30-24 0h11l6-26 10-16 12 18-3 24h11l5-30-12-34z" fill="#f0c9a0" />
+      <path d="M-14-72-20-38H16l-2-34z" fill="#14181a" />
+      <path d="M-18-124q17-9 34 0l12 34-11 5-6-14 3 32h-30l1-30-10 18-10-6z" fill="var(--kit)" />
+      <circle cx="1" cy="-141" r="13" fill="#d99d6c" /><path d="M-12-143q2-14 14-13 11 1 12 11-14-3-26 2z" fill="#2b1a12" />
+    </g>
+    <g id="rider">
+      <ellipse cx="4" cy="3" rx="62" ry="6" fill="#23434a" opacity="0.45" />
+      <g fill="none" stroke="#14181a" stroke-width="5"><circle cx="-34" cy="-22" r="22" /><circle cx="36" cy="-22" r="22" /><path d="M-34-22-14-58 24-60 36-22M-14-58 2-22-34-22M2-22 24-60" stroke-width="4" /></g>
+      <path d="M-20-74 2-48-2-24h9l5-28-14-28z" fill="#d99d6c" />
+      <path d="M-24-80q4-18 22-24l28-8 8 12-22 14-16 20z" fill="var(--kit)" />
+      <path d="M22-108 30-66h7l-4-46z" fill="#d99d6c" /><circle cx="36" cy="-120" r="11" fill="#d99d6c" /><path d="M22-122q4-15 18-13 11 2 10 12z" fill="var(--kit)" />
+    </g>
+  </defs>
+
+  <symbol id="src-1" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+    <rect width="1600" height="900" fill="url(#g-dusk)" />
+    <path d="M0 250Q800 120 1600 250V420H0z" fill="#17303c" /><path d="M0 268Q800 150 1600 268V392H0z" fill="#24485a" />
+    <g opacity="0.85">{fans.map((f) => { const y = f.y - 62 * (1 - ((f.x - 800) / 800) ** 2); return y > 392 ? null : <circle cx={f.x.toFixed(0)} cy={Math.max(y, 212).toFixed(0)} r="4" fill={f.c} />; })}</g>
+    <path d="M0 226Q800 92 1600 226V256Q800 124 0 256z" fill="#0e2029" />
+    {[150, 1360].map((x) => (
+      <g transform={`translate(${x} 128)`}><path d="M40 60h12l10 180H30z" fill="#0e2029" /><rect x="-10" y="-12" width="110" height="74" rx="4" fill="#0e2029" />{lamps.map((l) => <circle cx={l.x + 8} cy={l.y + 6} r="7" fill="#fff6dc" />)}</g>
+    ))}
+    <rect y="384" width="1600" height="34" fill="#f4f4f0" /><g font-family="Archivo Variable, sans-serif" font-weight="800" font-size="24" fill="#14181a">{Array.from({ length: 7 }, (_, i) => <text x={40 + i * 235} y="410">{i % 2 ? 'EVENING CUP' : 'FREEMIX'}</text>)}</g>
+    <rect y="418" width="1600" height="482" fill="url(#g-pitch)" />
+    <g fill="#ffffff" opacity="0.07">{Array.from({ length: 5 }, (_, i) => { const a = 800 + (i * 2 - 5) * 150; const b = a + 150; const p = (x: number) => 800 + (x - 800) * 2.6; return <path d={`M${a} 418H${b}L${p(b)} 900H${p(a)}z`} />; })}</g>
+    <g fill="none" stroke="#f4f4f0" stroke-width="5"><path d="M0 452H1600M800 452V900" /><ellipse cx="800" cy="610" rx="300" ry="84" /></g>
+    {players.map((p) => <use href="#player" transform={`translate(${p.x} ${p.y}) scale(${p.s * p.f} ${p.s})`} style={`--kit:${p.k}`} />)}
+    <ellipse cx="1112" cy="692" rx="13" ry="4" fill="#0c3d20" opacity="0.6" /><circle cx="1104" cy="680" r="11" fill="#fff" />
+  </symbol>
+
+  <symbol id="src-2" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+    <rect width="1600" height="900" fill="url(#g-hall)" />
+    <circle cx="980" cy="430" r="300" fill="#f2743a" /><circle cx="980" cy="430" r="228" fill="#ffb454" />
+    <g class="beams">{[[180, 16], [470, 7], [760, -3], [1240, 5], [1500, -14]].map(([x, a], i) => <path class={`beam b${i}`} style={`--a:${a}deg;transform-origin:${x}px 40px`} d={`M${x - 14} 40H${x + 14}L${x + 150} 820H${x - 150}z`} fill="url(#g-beam)" />)}</g>
+    <path d="M0 22H1600V54H0z" fill="#1c070b" /><path d={'M0 54' + Array.from({ length: 40 }, (_, i) => `L${i * 40 + 20} 22L${i * 40 + 40} 54`).join('')} fill="none" stroke="#5d1a1c" stroke-width="5" />
+    {[180, 470, 760, 1240, 1500].map((x) => <path d={`M${x - 20} 50h40l8 34h-56z`} fill="#0f0406" />)}
+    <path d="M0 690H1600V900H0z" fill="#2a0a10" /><path d="M0 690H1600V704H0z" fill="#ffb454" />
+    <g fill="#1c070b">
+      <path d="M1290 690V590h150v100zM1252 690v-66h34v66zM1444 690v-84h40v84z" /><circle cx="1365" cy="560" r="25" /><path d="M1326 592q38-20 78 0l24 44-14 8-20-22v30h-58v-30l-22 20-12-10z" /><path d="M1228 578h74v7h-74zM1430 560h80v7h-80zM1262 580h6v110h-6zM1468 566h6v124h-6z" />
+      <path d="M560 690l18-150-10-92q28-22 62-6l30 44 46 22-6 14-58-18-10 40 24 146h-26l-28-116-18 116z" /><circle cx="604" cy="412" r="29" /><path d="M540 520l182-66 6 15-150 62q-18 22-42 12-16-12 4-23z" />
+      <path d="M936 690l12-196-10-122q42-26 84-2l58-46-10-52 20-4 18 68-76 74-2 90 26 190h-34l-36-160-22 160z" /><circle cx="972" cy="322" r="37" /><path d="M935 322q-6-52 42-50 40 2 38 48 20 40-4 66-6-60-30-76-30 4-46 12z" />
+      <path d="M892 340l58 16-3 9-58-15zM888 338h8v352h-8zM860 684h66v8h-66z" /><circle cx="950" cy="359" r="10" />
+    </g>
+    <g fill="#12040a">{crowd.map((c) => <><circle cx={c.x.toFixed(0)} cy={c.y.toFixed(0)} r={c.r.toFixed(0)} /><path d={`M${(c.x - c.r * 1.7).toFixed(0)} 900q0-${(850 - c.y + 60).toFixed(0)} ${(c.r * 1.7).toFixed(0)}-${(850 - c.y + 60).toFixed(0)}t${(c.r * 1.7).toFixed(0)} ${(850 - c.y + 60).toFixed(0)}z`} />{c.arm && <path d={`M${(c.x + c.r).toFixed(0)} 900l10-150 18-4 4 154z`} />}</>)}</g>
+  </symbol>
+
+  <symbol id="src-3" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+    <rect width="1600" height="900" fill="url(#g-wall)" />
+    <path d="M0 0H250L130 660H0zM1600 0H1350l120 660h130z" fill="#0a3540" />
+    <rect x="452" y="96" width="696" height="392" rx="10" fill="#082a33" /><rect x="468" y="112" width="664" height="360" fill="url(#g-screen)" />
+    <g fill="#8c3b2b"><path d="M468 472V340h46v-50h54v70h38V250h62v96h40v-40h58v88h40V210h28v-34h6v34h30v186h52v-80h60v44h46v-66h56v92h22V472z" /></g><circle cx="1012" cy="204" r="42" fill="#fff0c4" />
+    <path d="M0 660H1600V900H0z" fill="#0b2f39" /><ellipse cx="800" cy="780" rx="720" ry="110" fill="#15525e" />
+    {[{ x: 600, coat: '#e3241b', skin: '#8f5a3c', hair: '#1a1210', long: true }, { x: 1000, coat: '#f4f1e8', skin: '#e3ae84', hair: '#5b3319', long: false }].map((h) => (
+      <g transform={`translate(${h.x} 0)`}>
+        {h.long && <path d="M-62 372q-4-86 62-88 66 2 62 88l8 92H-70z" fill={h.hair} />}
+        <path d="M-134 640q4-150 74-168l60-14 60 14q70 18 74 168z" fill={h.coat} /><path d="M-34 462 0 560l34-98-34-10z" fill={h.long ? '#fff' : '#1f3f58'} /><path d="M-60 474-22 640H-8L-34 462zM60 474 22 640H8L34 462z" fill="#000" opacity="0.14" />
+        <path d="M-20 420h40v44q-20 20-40 0z" fill={h.skin} /><path d="M-20 424h40v18q-22 14-40 0z" fill="#000" opacity="0.18" />
+        <path d="M-46 350q0-58 46-58t46 58q0 76-46 82-46-6-46-82z" fill={h.skin} />
+        <path d={h.long ? 'M-50 366q-4-82 52-80 54 2 48 80-16-36-46-48-24 26-54 48z' : 'M-50 356q-8-78 50-78 60 0 50 78-8-30-22-36-34 12-60 0-14 8-18 36z'} fill={h.hair} />
+        <g fill="#1a1210"><circle cx="-17" cy="362" r="4.5" /><circle cx="19" cy="362" r="4.5" /></g><path d="M-14 398q15 12 30 0" fill="none" stroke="#5a1f18" stroke-width="5" stroke-linecap="round" />
+      </g>
+    ))}
+    <path d="M250 628H1350l-54 176q-496 70-992 0z" fill="#f4f1e8" /><path d="M250 628H1350l-9 30H259z" fill="#fff" /><path d="M292 764q508 66 1016 0l-12 40q-496 70-992 0z" fill="#e3241b" />
+    <g fill="#d9dedd"><rect x="708" y="578" width="184" height="52" rx="4" fill="#23343a" /><path d="M430 592h36l-5 38h-26zM1130 592h36l-5 38h-26z" fill="#9fd4dc" /></g>
+    {[300, 1300].map((x) => <g fill="#061f26"><path d={`M${x - 4} 0h8v52h-8z`} /><path d={`M${x - 40} 50h80l22 50h-124z`} /><path d={`M${x - 62} 100h124v10h-124z`} fill="#fff3cf" /></g>)}
+  </symbol>
+
+  <symbol id="src-4" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+    <rect width="1600" height="900" fill="url(#g-sky)" /><circle cx="1240" cy="150" r="58" fill="#fffbe6" />
+    <g fill="#fff" opacity="0.85"><path d="M180 190q10-44 62-38 24-44 78-26 44 14 42 40 50-2 56 24z" /><path d="M820 120q8-30 48-26 24-28 62-8 30 14 26 34z" /></g>
+    <path d="M0 330 170 236l130 70 190-140 210 160 150-70 220 110 190-90 340 150V460H0z" fill="#9cc3cf" /><path d="M0 384 240 300l210 80 230-60 240 90H0z" fill="#6fa3a4" />
+    <rect y="400" width="1600" height="500" fill="url(#g-sea)" /><g fill="#d8eef2" opacity="0.5"><path d="M1180 440h190v4h-190zM1270 470h230v4h-230zM980 456h110v4H980zM1390 520h180v5h-180z" /></g>
+    <path d="M1420 470l44-86 4 86zM1474 470l-2-70 40 70zM1410 476h110l-18 20h-76z" fill="#fff" />
+    <path d="M0 420Q360 330 760 440T1330 480Q1230 560 1330 640T1600 700V900H0z" fill="#7aa53a" /><path d="M0 420Q360 330 760 440 520 470 380 560T0 690z" fill="#98bd4a" /><path d="M900 900Q1140 700 1330 640T1600 700V900z" fill="#5b8a30" />
+    <path d="M0 880Q520 720 860 630T1210 490Q1240 470 1200 462L1180 458Q1130 500 940 550T300 700 0 770z" fill="#59666b" /><path d="M0 824Q440 706 880 594T1194 474" fill="none" stroke="#f4f1e8" stroke-width="6" stroke-dasharray="46 34" />
+    <path d="M0 880Q520 720 860 630T1210 490" fill="none" stroke="#e9ece4" stroke-width="9" />
+    {[[110, 520, 1.3], [230, 500, 1], [330, 545, 0.8], [1400, 760, 1.5], [1520, 800, 1.8], [560, 470, 0.7], [640, 462, 0.6]].map(([x, y, s]) => <g transform={`translate(${x} ${y}) scale(${s})`}><ellipse cx="26" cy="2" rx="50" ry="9" fill="#3f6b22" opacity="0.6" /><path d="M-4-26h8V2h-8z" fill="#5b3b20" /><path d="M0-150q34 60 34 96T0-18-34-54 0-150z" fill="#2c5a34" /><path d="M0-150q34 60 34 96T0-18z" fill="#234a2b" /></g>)}
+    {riders.map((r) => <use href="#rider" transform={`translate(${r.x} ${r.y}) scale(${r.s}) rotate(-13)`} style={`--kit:${r.c}`} />)}
+  </symbol>
+
+  <symbol id="src-5" viewBox="0 0 1600 900" preserveAspectRatio="none">
+    {bars.map((c, i) => <rect x={(i * 1600) / 7} width={1600 / 7 + 1} height="600" fill={c} />)}
+    {low.map((c, i) => <rect x={(i * 1600) / 7} y="600" width={1600 / 7 + 1} height="70" fill={c} />)}
+    <rect y="670" width="1600" height="230" fill="#131313" /><rect y="670" width="286" height="230" fill="#00214c" /><rect x="286" y="670" width="286" height="230" fill="#fff" /><rect x="572" y="670" width="286" height="230" fill="#32006a" />
+  </symbol>
+</svg>
+<style is:global>
+  .defs { position: absolute; }
+  .beam { transform: rotate(var(--a)); }
+  @media (prefers-reduced-motion: no-preference) {
+    .beam { animation: sway 7s ease-in-out infinite alternate; }
+    .b1, .b3 { animation-duration: 9s; animation-direction: alternate-reverse; }
+    @keyframes sway { from { transform: rotate(calc(var(--a) - 7deg)); } to { transform: rotate(calc(var(--a) + 7deg)); } }
+  }
+</style>

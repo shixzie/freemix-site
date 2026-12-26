@@ -1,0 +1,31 @@
+---
+const angles = ['Main stand', 'Behind the goal', 'Pitch side', 'Behind the shot'];
+---
+<div class="replay" data-replay>
+  <div class="quad" role="img" aria-label="Four camera angles of the same shot at goal, at the same moment">
+    {angles.map((a, i) => <figure><canvas width="640" height="360" data-angle={i}></canvas><figcaption>{a}</figcaption></figure>)}
+  </div>
+  <div class="deck">
+    <button type="button" class="btn red" data-play>Play at 50%</button>
+    <label><span class="sr">Jog through the event</span><input type="range" min="0" max="75" value="44" data-jog /></label>
+    <output data-frame>Frame 44</output>
+  </div>
+</div>
+<style>
+  .quad { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--ink); padding: 4px; }
+  figure { position: relative; margin: 0; }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #2a7f47; }
+  figcaption { position: absolute; left: 0; bottom: 0; background: var(--ink); color: #fff; font-size: 13px; font-weight: 600; padding: 3px 9px 4px; }
+  .deck { display: flex; align-items: center; gap: 18px; background: var(--steel); padding: 14px; }
+  .deck .btn { flex: none; width: 132px; padding-inline: 8px; }
+  label { flex: 1; }
+  input { appearance: none; display: block; width: 100%; height: 44px; margin: 0; cursor: ew-resize; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px calc((100% - 2px) / 15)) center / 100% 16px no-repeat; }
+  input::-webkit-slider-thumb { appearance: none; width: 14px; height: 40px; border-radius: 3px; background: var(--red); }
+  input::-moz-range-thumb { width: 14px; height: 40px; border: 0; border-radius: 3px; background: var(--red); }
+  output { width: 5.2em; font-weight: 650; font-variant-numeric: tabular-nums; }
+  @media (max-width: 520px) { .deck { flex-wrap: wrap; } label { order: 3; flex: 1 0 100%; } }
+</style>
+<script>
+  import { initReplay } from '../scripts/replay';
+  document.querySelectorAll<HTMLElement>('[data-replay]').forEach(initReplay);
+</script>

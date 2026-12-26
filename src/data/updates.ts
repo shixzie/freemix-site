@@ -10,6 +10,30 @@ export interface Update {
 
 export const UPDATES: Update[] = [
   {
+    date: '2026-12-26',
+    range: '45d55f5..c1f7846',
+    title: 'Smoother guests, and first steps on the graphics card',
+    items: [
+      'Lost guest video is sent again and paced, SIP calls can carry video, and guests and phones share the same return pictures.',
+      'A separate Vulkan program draws two-layer scenes and matches the CPU picture. Metal and VideoToolbox passed their tests on an Apple M5.',
+      'Saving the show moved off the thread that draws it, so a slow disk no longer holds up the picture in normal use.',
+      'Finished recordings export to ProRes MOV or VP9 WebM. HAP and DXV clips play, and WebM keeps its transparency.',
+      'Work began on tools for live visuals: a clip deck, a beat clock, shader effects and lighting output, all offline for now.',
+    ],
+  },
+  {
+    date: '2026-12-25',
+    range: 'ae7fdf1..45d55f5',
+    title: 'FreeMix is now written in Blood',
+    items: [
+      'The whole product was ported from Rust to Blood, and the Rust code was removed. The old native studio went with it. A new one for macOS is in progress.',
+      'Browser guests join over WebRTC, and OMT runs in both directions with its own VMX codec.',
+      'Scripts run as sandboxed WebAssembly, 10-bit video reaches the recording, and saves survive a crash.',
+      'Low-latency HLS, mixer strip groups and a true-peak limiter arrived.',
+      'AI agents can operate a show through the Model Context Protocol, read-only until you grant more.',
+    ],
+  },
+  {
     date: '2026-12-17',
     range: '32f8840..abe8415',
     title: 'Two multiviews, autosave and recovery, richer titles',

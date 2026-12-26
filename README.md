@@ -1,14 +1,14 @@
 # freemix-site
 
-The website for [FreeMix](https://github.com/shixzie/freemix), an open, GPU-first live production system written in Rust.
+The website for [FreeMix](https://github.com/shixzie/freemix), an open live production system written in Blood.
 
 Built with [Astro](https://astro.build) and no UI framework. Motion is CSS plus a little vanilla TypeScript, and everything respects `prefers-reduced-motion`.
 
 ## Pages
 
-- `/` landing page with a live, clickable switcher demo (keys 1–4 preview, C cut, F fade, W wipe, S slide, Z zoom, T stinger)
-- `/roadmap/` the ten implementation phases with status and parity-ledger evidence
-- `/features/` every row of the parity ledger, filterable by area, priority and search
+- `/` the landing page. Its first screen is a working switcher: two buses, four transitions, a T-bar and a title key (`src/scripts/switcher.ts`). The pictures are SVG symbols in `src/components/Scenes.astro`. The replay demo draws one shot from four cameras (`src/scripts/replay.ts`).
+- `/features/` every row of the FreeMix ledger, with search and filters. `/features/#SW-001` opens one row.
+- `/roadmap/` what stands before a first release, the nine phases, and recent changes
 
 ## Develop
 
@@ -18,17 +18,21 @@ npm run dev      # http://localhost:4321
 npm run build    # static output in dist/
 ```
 
-## Roadmap and feature data
+## Keeping it true
 
-`src/data/parity.json` is generated from a FreeMix checkout (`parity.toml`, `docs/spec/feature-parity.md`, and git metadata). Refresh it after the ledger changes:
+`src/data/ledger.json` is generated from a FreeMix checkout (`blood/roadmap.toml`, `blood/extension.toml`, `docs/spec/feature-parity.md`, the README and git metadata). Refresh it after the ledger changes:
 
 ```sh
 FREEMIX_DIR=../freemix npm run sync
 ```
 
-The "Recent progress" list on `/roadmap/` lives in `src/data/updates.ts`, one entry per sync, newest first.
+These are written by hand, so read them again after a sync:
 
-Phase titles, summaries and status live in `src/data/roadmap.ts`, condensed from `docs/spec/implementation-roadmap.md`. Screenshots in `src/assets/screens/` come from `docs/progress/` in the FreeMix repository.
+- `src/data/phases.ts`: what works and what is open in each phase, and the list before a first release
+- `src/data/updates.ts`: "What changed recently", one entry per sync, newest first
+- `src/pages/index.astro`: the measured figures and the platform table, which come from the notes of the ledger rows they link to
+
+`public/og.png` is the picture shown when the site is shared. Take it again from the first screen, at 1200 by 630, if the design changes.
 
 ## Deploy
 
