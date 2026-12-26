@@ -1,4 +1,7 @@
 ---
+import { Image } from 'astro:assets';
+import studio from '../assets/scenes/studio.jpg';
+import talk from '../assets/scenes/talk.jpg';
 import Base from '../layouts/Base.astro';
 import Switcher from '../components/Switcher.astro';
 import Patch from '../components/Patch.astro';
@@ -35,42 +38,56 @@ dist/freemix-cli demo demo.freemix program.ppm
 dist/freemix-cli status demo.freemix`;
 ---
 <Base title="FreeMix: open software for live production" description="FreeMix is an open live production system in development: it switches cameras, mixes sound, adds titles, brings in guests, plays replays, records and streams. Try the switcher in your browser.">
-  <Switcher />
-
-  <section class="band dark">
+  <section class="hero">
     <div class="wrap">
-      <div class="head"><h2>Everything meets in one program</h2><p>Sources come in as files, devices or network streams. Any of them can go to Preview, into a scene, or out again.</p></div>
-      <Patch />
+      <div class="intro">
+        <h1>Open software for live production</h1>
+        <div>
+          <p class="lede">FreeMix switches cameras, mixes sound, adds titles, records and streams. It is in active development, and there is no release to download yet.</p>
+          <div class="actions"><a class="btn solid" href={url('features/')}>See what works</a><a class="btn" href={REPO} rel="noopener">View on GitHub</a></div>
+        </div>
+      </div>
+      <Switcher />
     </div>
   </section>
 
   <section class="band">
+    <div class="wrap">
+      <div class="head"><h2>Every source and output meets in one engine</h2><p class="lede">Bring in files, devices and network streams. Send any of them to Preview, into a scene, or out again.</p></div>
+      <Patch />
+    </div>
+  </section>
+
+  <section class="band tint">
     <div class="wrap two">
       <div class="copy">
-        <h2>Replay the same moment from every angle</h2>
-        <p>FreeMix records the cameras you choose while the show goes on. Mark an event, step through it frame by frame, and put it on Program at the speed you want.</p>
-        <p>String events into a highlight reel with music and export it, along with a cut list for your editor.</p>
+        <h2>Replay from every angle</h2>
+        <p class="lede">Record the cameras you choose while the show goes on. Mark an event, step through it frame by frame, and put it on Program at the speed you want.</p>
+        <p>String events into a highlight reel with music, and export it with a cut list for your editor.</p>
         <p class="note">Two 720p cameras have been measured together. Eight is the goal and is still to be proven. <a href={row('OR-012')}>Replay status</a></p>
       </div>
       <Replay />
     </div>
   </section>
 
-  <section class="band steel guests">
+  <section class="band">
     <div class="wrap two flip">
-      <Returns />
+      <figure class="pic"><Image src={talk} alt="An interview set with two leather armchairs and microphones" widths={[640, 1000, 1400]} sizes="(max-width: 900px) 92vw, 640px" quality={84} /></figure>
       <div class="copy">
-        <h2>Guests hear everyone but themselves</h2>
-        <p>People join from Chrome or Firefox with a link, or by phone. Each gets a return feed with their own voice taken out, so nobody hears themselves come back late.</p>
-        <p>In tests with four browsers and four phones, everyone heard the other seven. A lobby lets the producer admit, mute and message them.</p>
+        <h2>Bring guests in from anywhere</h2>
+        <p class="lede">People join from Chrome or Firefox with a link, or by phone. A lobby lets the producer admit, mute and message them.</p>
+        <p>Everyone gets a return feed with their own voice taken out. In tests with four browsers and four phones, each person heard the other seven.</p>
+        <Returns />
         <p class="note">Safari and real phone carriers are untested. <a href={row('RC-001')}>Guest status</a></p>
       </div>
     </div>
   </section>
 
+  <section class="full"><Image src={studio} alt="A news studio with a curved desk in front of a video wall" widths={[900, 1600]} sizes="100vw" quality={86} /></section>
+
   <section class="band">
     <div class="wrap">
-      <div class="head"><h2>Run it from whatever is in front of you</h2></div>
+      <div class="head"><h2>Run the show your way</h2><p class="lede">The browser, a control surface, a script and an API client all send the same commands to the same engine.</p></div>
       <div class="control">
         <dl>{control.map((c) => <div><dt>{c.t}</dt><dd>{c.d}</dd></div>)}</dl>
         <div class="agent">
@@ -87,23 +104,23 @@ return i.name;`}</code></pre>
     </div>
   </section>
 
-  <section class="band dark">
+  <section class="band tint">
     <div class="wrap">
-      <div class="head"><h2>Measured on the running program</h2><p>These come from test runs of the built daemon on Linux, with generated cameras. Each links to its conditions and to what is still unproven.</p></div>
+      <div class="head"><h2>Measured, not promised</h2><p class="lede">These results come from test runs of the built engine on Linux, with generated cameras. Each links to its conditions and to what is still unproven.</p></div>
       <ul class="figures">{measured.map((m) => <li><strong>{m.n}</strong><p>{m.t}</p><a href={row(m.id)}>How it was tested<span class="sr">: {m.n}</span></a></li>)}</ul>
     </div>
   </section>
 
   <section class="band">
     <div class="wrap">
-      <div class="head"><h2>Where it stands</h2><p>FreeMix aims to cover the full feature set of vMix 29 Pro and Max, plus tools for live visuals. That is {features.length} features, and each has a public record of what is proven and what is missing.</p></div>
-      <div class="status" style="--h:44px"><StatusBar rows={features} legend /></div>
+      <div class="head"><h2>Where it stands today</h2><p class="lede">FreeMix aims to cover the full feature set of vMix 29 Pro and Max, plus tools for live visuals. Each of its {features.length} features has a public record of what is proven and what is missing.</p></div>
+      <StatusBar rows={features} legend />
       <dl class="platforms">{platforms.map((p) => <div><dt><span class={`lamp ${p.s}`}></span>{p.p}</dt><dd>{p.w}</dd></div>)}</dl>
-      <div class="cta"><a class="btn black" href={url('features/')}>Browse all {features.length} features</a><a class="btn white" href={url('roadmap/')}>What comes next</a></div>
+      <div class="actions"><a class="btn solid" href={url('features/')}>Browse all features</a><a class="btn" href={url('roadmap/')}>Read the roadmap</a></div>
     </div>
   </section>
 
-  <section class="band steel">
+  <section class="band tint">
     <div class="wrap two">
       <div class="copy">
         <h2>Build it from source</h2>
@@ -117,49 +134,48 @@ return i.name;`}</code></pre>
 </Base>
 
 <style>
-  .two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
-  .two.flip { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); }
+  .hero { padding-block: clamp(48px, 6.5vw, 96px) 0; }
+  .intro { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 28px clamp(32px, 6vw, 96px); align-items: end; margin-bottom: clamp(36px, 4.5vw, 64px); }
+  .intro .actions { margin-top: 26px; }
+
+  .two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: clamp(36px, 6vw, 88px); align-items: center; }
+  .two.flip { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
   .copy h2 { margin-bottom: 22px; }
-  .copy p { margin: 0 0 14px; max-width: 34em; }
-  .note { font-size: 16px; color: var(--ink-2); }
-  .steel .note { color: #333c40; }
-  .guests :global(table) { background: #fff; }
+  .copy > p { margin: 0 0 16px; max-width: 34em; }
+  .copy > p:not(.lede) { color: var(--ink-2); font-size: 16px; }
+  .copy > :global(table) { margin: 24px 0; }
+  .copy .note { padding-top: 4px; margin-bottom: 0; }
+  .note a, .copy > p a { color: var(--ink); }
+  .pic { margin: 0; } .pic :global(img) { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; }
+  .full :global(img) { width: 100%; height: clamp(300px, 52vw, 760px); object-fit: cover; object-position: 50% 62%; }
 
-  .control { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(28px, 5vw, 72px); }
-  dl { margin: 0; } dd { margin: 0; }
-  .control dl > div { padding-block: 20px; border-top: 2px solid var(--ink); }
-  .control dt { font-size: 21px; font-weight: 700; } .control dd { margin-top: 4px; color: var(--ink-2); }
-  .agent { background: var(--ink); color: #fff; padding: clamp(20px, 3vw, 36px); align-self: start; }
-  .agent h3 { font-size: 26px; } .agent p { color: #c3cccf; }
-  .agent pre { margin-top: 22px; padding-top: 20px; border-top: 1px solid #3b4549; line-height: 1.7; }
+  dl, dd { margin: 0; }
+  .control { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(36px, 6vw, 88px); }
+  .control dl > div { padding-block: 22px; border-top: 1px solid var(--line); } .control dl > div:last-child { border-bottom: 1px solid var(--line); }
+  dt { font-weight: 550; } dd { color: var(--ink-2); font-size: 16px; line-height: 1.55; }
+  .control dd { margin-top: 4px; }
+  .agent { display: flex; flex-direction: column; background: var(--ink); color: #fff; border-radius: 14px; padding: clamp(22px, 3vw, 36px); }
+  .agent h3 { font-size: 24px; letter-spacing: -0.03em; } .agent p { color: #b9bfc6; margin: 12px 0 28px; font-size: 16px; }
+  .agent pre { margin-top: auto; padding-top: 24px; border-top: 1px solid #2f343a; line-height: 1.75; }
 
-  .figures { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
-  .figures li { display: flex; flex-direction: column; border-top: 6px solid var(--red); padding-top: 18px; }
-  .figures strong { font-size: clamp(34px, 3.5vw, 46px); font-stretch: 84%; letter-spacing: -0.03em; line-height: 1; white-space: nowrap; }
-  .figures p { flex: 1; margin: 14px 0; color: #dfe5e7; font-size: 16px; }
-  .figures a { font-size: 16px; font-weight: 600; }
+  .figures { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px; }
+  .figures li { display: flex; flex-direction: column; border-top: 1px solid var(--ink); padding-top: 22px; }
+  .figures strong { font-size: clamp(32px, 3.1vw, 42px); font-weight: 500; letter-spacing: -0.05em; line-height: 1; white-space: nowrap; }
+  .figures p { flex: 1; margin: 16px 0; color: var(--ink-2); font-size: 16px; line-height: 1.5; } .figures a { font-size: 15px; width: fit-content; }
 
-  .platforms { margin-top: 48px; }
-  .platforms > div { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 4px 24px; padding-block: 16px; border-top: 1px solid var(--line); }
-  .platforms dt { display: flex; align-items: center; gap: 10px; font-weight: 700; }
-  .platforms dd { max-width: 46em; }
-  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-  .cta .white:hover { background: var(--line); }
+  .platforms { margin: 64px 0 36px; }
+  .platforms > div { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 4px 40px; padding-block: 18px; border-top: 1px solid var(--line); } .platforms > div:last-child { border-bottom: 1px solid var(--line); }
+  .platforms dt { display: flex; align-items: center; gap: 12px; } .platforms dd { max-width: 44em; }
 
-  .term { position: relative; background: var(--ink); color: #fff; }
-  .term pre { padding: 62px 24px 26px; line-height: 1.9; }
-  .term button { position: absolute; right: 12px; top: 10px; min-height: 44px; padding: 0 16px; border: 0; background: #333c40; color: #fff; font-weight: 600; font-size: 15px; cursor: pointer; }
-  .term button:hover { background: #465056; }
+  .term { position: relative; background: var(--ink); color: #e8eaed; border-radius: 14px; }
+  .term pre { padding: 60px 26px 28px; line-height: 2; border-radius: 14px; }
+  .term button { position: absolute; right: 10px; top: 10px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 7px; background: #262a2f; color: #fff; font-size: 14px; font-weight: 500; cursor: pointer; } .term button:hover { background: #3a4047; }
 
   @media (max-width: 900px) {
-    .two, .two.flip, .control { grid-template-columns: minmax(0, 1fr); }
-    .flip .copy { order: -1; }
+    .intro, .two, .two.flip, .control { grid-template-columns: minmax(0, 1fr); }
     .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-  @media (max-width: 560px) {
-    .figures { grid-template-columns: minmax(0, 1fr); }
-    .platforms > div { grid-template-columns: minmax(0, 1fr); }
-  }
+  @media (max-width: 560px) { .figures, .platforms > div { grid-template-columns: minmax(0, 1fr); } }
 </style>
 
 <script>

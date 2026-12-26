@@ -1,31 +1,74 @@
 ---
-const angles = ['Main stand', 'Behind the goal', 'Pitch side', 'Behind the shot'];
+// 24 rendered frames, each one picture holding all four angles.
+import { url } from '../data/site';
+const angles = ['Corner', 'Under the basket', 'Courtside', 'Above the board'];
+const FIRST = 13;
 ---
-<div class="replay" data-replay>
-  <div class="quad" role="img" aria-label="Four camera angles of the same shot at goal, at the same moment">
-    {angles.map((a, i) => <figure><canvas width="640" height="360" data-angle={i}></canvas><figcaption>{a}</figcaption></figure>)}
+<div class="replay" data-replay data-frames={url('replay/')}>
+  <div class="quad">
+    <canvas width="1280" height="720" role="img" aria-label="Four camera angles of the same basketball shot, at the same moment"></canvas>
+    <img src={url(`replay/${FIRST}.webp`)} alt="" width="1280" height="720" loading="lazy" />
+    {angles.map((a, i) => <span class={`a${i}`}>{i + 1}&ensp;{a}</span>)}
   </div>
   <div class="deck">
-    <button type="button" class="btn red" data-play>Play at 50%</button>
-    <label><span class="sr">Jog through the event</span><input type="range" min="0" max="75" value="44" data-jog /></label>
-    <output data-frame>Frame 44</output>
+    <button type="button" data-play>Play at 50%</button>
+    <input type="range" min="0" max="23" value={FIRST} data-jog aria-label="Step through the replay" />
+    <output data-frame>Frame {FIRST + 1}</output>
   </div>
 </div>
 <style>
-  .quad { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--ink); padding: 4px; }
-  figure { position: relative; margin: 0; }
-  canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #2a7f47; }
-  figcaption { position: absolute; left: 0; bottom: 0; background: var(--ink); color: #fff; font-size: 13px; font-weight: 600; padding: 3px 9px 4px; }
-  .deck { display: flex; align-items: center; gap: 18px; background: var(--steel); padding: 14px; }
-  .deck .btn { flex: none; width: 132px; padding-inline: 8px; }
-  label { flex: 1; }
-  input { appearance: none; display: block; width: 100%; height: 44px; margin: 0; cursor: ew-resize; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px calc((100% - 2px) / 15)) center / 100% 16px no-repeat; }
-  input::-webkit-slider-thumb { appearance: none; width: 14px; height: 40px; border-radius: 3px; background: var(--red); }
-  input::-moz-range-thumb { width: 14px; height: 40px; border: 0; border-radius: 3px; background: var(--red); }
-  output { width: 5.2em; font-weight: 650; font-variant-numeric: tabular-nums; }
-  @media (max-width: 520px) { .deck { flex-wrap: wrap; } label { order: 3; flex: 1 0 100%; } }
+  .replay { background: #131518; color: #e8eaed; border-radius: 14px; padding: 10px; box-shadow: 0 30px 60px -34px rgb(13 15 18 / 0.5); }
+  .quad { position: relative; aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden; background: #000; }
+  canvas, img { position: absolute; inset: 0; width: 100%; height: 100%; } canvas { z-index: 1; }
+  .quad::after { content: ''; position: absolute; inset: 0; z-index: 2; background: linear-gradient(#131518, #131518) center / 6px 100% no-repeat, linear-gradient(#131518, #131518) center / 100% 6px no-repeat; }
+  .quad span { position: absolute; z-index: 3; font-size: 13px; font-weight: 450; line-height: 1; text-shadow: 0 1px 4px #000; padding: 10px 12px; }
+  .a0 { left: 0; top: 0; } .a1 { left: 50%; top: 0; } .a2 { left: 0; top: 50%; } .a3 { left: 50%; top: 50%; }
+  .deck { display: flex; align-items: center; gap: 18px; padding: 10px 6px 0; }
+  button { flex: none; width: 122px; min-height: 44px; border: 0; border-radius: 7px; background: #e8eaed; color: #0d0f12; font-size: 15px; font-weight: 500; cursor: pointer; } button:hover { background: #fff; }
+  input { flex: 1; appearance: none; height: 44px; margin: 0; cursor: ew-resize; background: repeating-linear-gradient(90deg, #6b737c 0 1px, transparent 1px calc((100% - 1px) / 23)) center / calc(100% - 8px) 12px no-repeat; }
+  input::-webkit-slider-thumb { appearance: none; width: 8px; height: 34px; border-radius: 3px; background: var(--red); } input::-moz-range-thumb { width: 8px; height: 34px; border: 0; border-radius: 3px; background: var(--red); }
+  output { width: 5em; font-size: 14px; font-variant-numeric: tabular-nums; color: #b9bfc6; }
+  @media (max-width: 560px) { .deck { gap: 12px; } button { width: 100px; } output { display: none; } .quad span { padding: 6px 8px; font-size: 12px; } }
 </style>
 <script>
-  import { initReplay } from '../scripts/replay';
-  document.querySelectorAll<HTMLElement>('[data-replay]').forEach(initReplay);
+  for (const root of document.querySelectorAll<HTMLElement>('[data-replay]')) {
+    const jog = root.querySelector<HTMLInputElement>('[data-jog]')!;
+    const play = root.querySelector<HTMLButtonElement>('[data-play]')!;
+    const ctx = root.querySelector('canvas')!.getContext('2d')!;
+    const last = Number(jog.max);
+    let frames: HTMLImageElement[] = [];
+    let timer = 0;
+
+    const paint = () => {
+      const f = Number(jog.value);
+      root.querySelector('[data-frame]')!.textContent = `Frame ${f + 1}`;
+      const img = frames[f];
+      if (img?.complete && img.naturalWidth) ctx.drawImage(img, 0, 0, 1280, 720);
+    };
+    // The frames load when the section comes near.
+    const load = () => {
+      if (frames.length) return;
+      frames = Array.from({ length: last + 1 }, (_, i) => {
+        const img = new Image();
+        img.onload = () => { if (i === Number(jog.value)) paint(); };
+        img.src = `${root.dataset.frames}${i}.webp`;
+        return img;
+      });
+    };
+    new IntersectionObserver(([e], io) => { if (e.isIntersecting) { load(); io.disconnect(); } }, { rootMargin: '600px' }).observe(root);
+
+    const stop = () => { clearInterval(timer); timer = 0; play.textContent = 'Play at 50%'; };
+    jog.addEventListener('input', () => { stop(); load(); paint(); });
+    play.addEventListener('click', () => {
+      if (timer) { stop(); return; }
+      load();
+      if (Number(jog.value) >= last) { jog.value = '0'; paint(); }
+      play.textContent = 'Pause';
+      timer = window.setInterval(() => {
+        jog.value = String(Number(jog.value) + 1);
+        paint();
+        if (Number(jog.value) >= last) stop();
+      }, 80);
+    });
+  }
 </script>

@@ -1,15 +1,15 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import stage from '../assets/scenes/stage.jpg';
 import { url } from '../data/site';
-const bars = ['#bfbfbf', '#bfbf00', '#00bfbf', '#00bf00', '#bf00bf', '#bf0000', '#0000bf'];
 ---
 <Base title="Page not found · FreeMix" description="There is no page at this address." index={false}>
-  <section style={`background:linear-gradient(90deg,${bars.map((c, i) => `${c} ${(i * 100) / 7}% ${((i + 1) * 100) / 7}%`).join(',')})`}>
-    <div><h1>No signal</h1><p>There is no page at this address.</p><a class="btn red" href={url()}>Back to the start</a></div>
-  </section>
+  <section><Image src={stage} alt="" widths={[900, 1600]} sizes="100vw" loading="eager" /><div class="wrap"><h1>This page is off air</h1><p>There is nothing at this address.</p><a class="btn" href={url()}>Back to the start</a></div></section>
 </Base>
 <style>
-  section { min-height: calc(100svh - 60px); display: grid; place-items: center; padding: var(--gutter); }
-  div { background: var(--ink); color: #fff; padding: clamp(24px, 5vw, 56px); }
-  h1 { font-size: clamp(44px, 8vw, 96px); } p { margin: 14px 0 26px; }
+  section { position: relative; min-height: calc(100svh - 65px); display: grid; align-items: end; background: #000; color: #fff; }
+  section :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  section::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 35%, rgb(0 0 0 / 0.75)); }
+  .wrap { position: relative; z-index: 1; padding-block: 72px; } p { margin: 16px 0 28px; } .btn { color: var(--ink); border-color: #fff; }
 </style>

@@ -1,9 +1,5 @@
----
-interface Props { size?: number }
-const { size = 22 } = Astro.props;
----
-<span class="logo" style={`--s:${size}px`}><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="13" height="20" rx="2.5" fill="#12904a" /><rect x="15" width="13" height="20" rx="2.5" fill="#e3241b" /></svg>FreeMix</span>
+<span class="logo"><svg viewBox="0 0 22 16" width="22" height="16" aria-hidden="true"><rect width="10" height="16" rx="2.5" fill="#1fa35c" /><rect x="12" width="10" height="16" rx="2.5" fill="#e5352b" /></svg>FreeMix</span>
 <style>
-  .logo { display: inline-flex; align-items: center; gap: 0.45em; font-size: var(--s); font-weight: 750; font-stretch: 112%; letter-spacing: -0.02em; line-height: 1; }
-  svg { height: 0.78em; width: auto; flex: none; }
+  .logo { display: inline-flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+  svg { flex: none; }
 </style>

@@ -8,14 +8,14 @@ import { REPO, url } from '../data/site';
 const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 <Base title="Roadmap · FreeMix" description="What stands between FreeMix and a first release, where each of its nine phases is, and what changed recently." current="roadmap">
-  <section class="top dark">
+  <section class="top">
     <div class="wrap">
-      <h1>Most of it is written. Now it has to meet the real world.</h1>
-      <p>The features largely exist and pass tests on Linux with simulated equipment. Before a first release, FreeMix has to prove itself with graphics cards, cameras and people. There is no release date.</p>
+      <h1>The road to a first release</h1>
+      <p class="lede">The features largely exist and pass tests on Linux with simulated equipment. Before a first release, FreeMix has to prove itself with graphics cards, cameras and people. There is no release date.</p>
     </div>
   </section>
 
-  <section class="band steel">
+  <section class="band tint">
     <div class="wrap before">
       <h2>Before a first release</h2>
       <ul>{BEFORE_RELEASE.map((b) => <li><h3>{b.title}</h3><p>{b.text}</p></li>)}</ul>
@@ -24,7 +24,7 @@ const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en
 
   <section class="band">
     <div class="wrap">
-      <div class="head"><h2>The nine phases</h2><p>Work runs on all of them at once. Each small square is one feature: filled works in tests, half is partly connected, empty is groundwork.</p></div>
+      <div class="head"><h2>The nine phases</h2><p class="lede">Work runs on all of them at once. Each dot is one feature: filled works in tests, half is partly connected, empty is groundwork.</p></div>
       <ol class="phases">
         {PHASES.map((p) => {
           const rows = features.filter((f) => f.phase === p.n);
@@ -61,30 +61,23 @@ const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en
 </Base>
 
 <style>
-  .top { padding-block: clamp(48px, 7vw, 96px); }
-  h1 { font-size: clamp(36px, 6vw, 76px); max-width: 13.5em; }
-  .top p { max-width: 42em; margin: 24px 0 0; font-size: clamp(17px, 1.5vw, 20px); color: #dfe5e7; }
+  .top { padding-block: clamp(56px, 7vw, 104px); }
+  .top .lede { max-width: 38em; margin: 24px 0 0; }
   ul, ol { list-style: none; margin: 0; padding: 0; }
-  .before { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 28px 56px; }
-  .before li { padding-block: 20px; border-top: 2px solid var(--ink); }
-  .before li:last-child { padding-bottom: 0; }
-  .before p { margin: 6px 0 0; max-width: 40em; }
-  .before h3 { font-size: 24px; }
+  .before { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 32px 56px; }
+  .before li { padding-block: 24px; border-top: 1px solid var(--line-2); } .before li:last-child { padding-bottom: 0; }
+  .before p { margin: 6px 0 0; max-width: 42em; color: var(--ink-2); font-size: 16px; }
 
-  .phases > li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 16px 56px; padding-block: 32px; border-top: 2px solid var(--ink); }
-  .name { display: flex; gap: 20px; align-items: flex-start; }
-  .n { font-size: 72px; font-weight: 800; font-stretch: 80%; line-height: 0.78; flex: 0 0 0.62em; }
-  .name h3 { font-size: 26px; }
-  .body p { margin: 16px 0 0; max-width: 42em; } .open { color: var(--ink-2); } .open b { color: var(--ink); }
-  .rows { display: flex; flex-wrap: wrap; margin: 12px 0 0 -8px; }
-  .rows a { display: grid; place-items: center; width: 30px; height: 30px; }
-  .rows a:hover { --lamp-line: var(--red-ink); }
+  .phases > li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 20px 56px; padding-block: 36px; border-top: 1px solid var(--line); scroll-margin-top: 80px; }
+  .name { display: flex; gap: 18px; } .n { flex: 0 0 1.1em; color: var(--ink-2); font-size: 19px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+  .body p { margin: 18px 0 0; max-width: 42em; font-size: 16px; } .open { color: var(--ink-2); } .open b { font-weight: 550; color: var(--ink); }
+  .rows { display: flex; flex-wrap: wrap; margin: 14px 0 -8px -8px; } .rows a { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; } .rows a:hover { background: var(--line); }
 
-  .log { background: #fff; }
-  .log ol > li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 10px 56px; padding-block: 28px; border-top: 1px solid var(--line); }
-  .when { display: grid; align-content: start; gap: 4px; } time { font-weight: 700; } .when a { width: fit-content; font-size: 16px; color: var(--ink-2); }
-  .log ul { margin-top: 12px; display: grid; gap: 10px; max-width: 44em; }
-  .log ul li { padding-left: 20px; position: relative; } .log ul li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 8px; height: 8px; background: var(--red); }
-  .src { margin: 36px 0 0; font-size: 16px; color: var(--ink-2); max-width: 46em; }
-  @media (max-width: 860px) { .before, .phases > li, .log ol > li { grid-template-columns: minmax(0, 1fr); } .n { font-size: 48px; } }
+  .log { border-top: 1px solid var(--line); }
+  .log ol > li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 12px 56px; padding-block: 32px; border-top: 1px solid var(--line); }
+  .when { display: grid; align-content: start; gap: 4px; font-size: 16px; } .when a { width: fit-content; font-size: 15px; color: var(--ink-2); }
+  .log ul { margin-top: 12px; display: grid; gap: 10px; max-width: 42em; color: var(--ink-2); font-size: 16px; }
+  .log ul li { padding-left: 20px; position: relative; } .log ul li::before { content: ''; position: absolute; left: 0; top: 0.75em; width: 8px; height: 1px; background: var(--ink); }
+  .src { margin: 40px 0 0; font-size: 15px; color: var(--ink-2); max-width: 46em; }
+  @media (max-width: 860px) { .before, .phases > li, .log ol > li { grid-template-columns: minmax(0, 1fr); } }
 </style>

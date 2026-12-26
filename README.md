@@ -6,9 +6,11 @@ Built with [Astro](https://astro.build) and no UI framework. Motion is CSS plus 
 
 ## Pages
 
-- `/` the landing page. Its first screen is a working switcher: two buses, four transitions, a T-bar and a title key (`src/scripts/switcher.ts`). The pictures are SVG symbols in `src/components/Scenes.astro`. The replay demo draws one shot from four cameras (`src/scripts/replay.ts`).
+- `/` the landing page. Its first screen is a working switcher with Preview, Program, four transitions, a T-bar and a title key (`src/scripts/switcher.ts`). The replay demo steps through 24 frames, each one picture that holds four camera angles (`src/components/Replay.astro`, `public/replay/`).
 - `/features/` every row of the FreeMix ledger, with search and filters. `/features/#SW-001` opens one row.
 - `/roadmap/` what stands before a first release, the nine phases, and recent changes
+
+The pictures in `src/assets/scenes/` and `public/replay/` are 3D renders made for this site. They are not photographs and not screenshots of FreeMix, so keep the demo labelled as a demo.
 
 ## Develop
 
