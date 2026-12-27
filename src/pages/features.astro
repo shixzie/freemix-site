@@ -8,7 +8,7 @@ const areas = Object.values(AREAS).map((a) => ({ ...a, rows: features.filter((f)
 <Base title="Features and status · FreeMix" description={`All ${features.length} features FreeMix is building, with what works, how it was tested and what is still missing.`} current="features">
   <section class="top">
     <div class="wrap">
-      <h1>Features and status</h1>
+      <h1>Every feature, lit or not</h1>
       <p class="lede">Every feature FreeMix is building has a record in the source code. Open a row to see what it must do, what has been shown, and what is left.</p>
       <StatusBar rows={features} legend />
     </div>
@@ -47,24 +47,27 @@ const areas = Object.values(AREAS).map((a) => ({ ...a, rows: features.filter((f)
 </Base>
 
 <style>
-  .top { padding-block: clamp(56px, 7vw, 104px) clamp(48px, 5vw, 72px); }
-  .top .lede { max-width: 38em; margin: 24px 0 52px; }
-  .filters { position: sticky; top: 65px; z-index: 5; background: rgb(255 255 255 / 0.92); backdrop-filter: blur(16px); border-block: 1px solid var(--line); }
+  .top { padding-block: clamp(120px, 26vh, 300px) 64px; background: linear-gradient(transparent, rgb(7 6 8 / 0.86) 62%, var(--bg)); }
+  .top h1 { font-size: clamp(44px, 7vw, 112px); }
+  .list, .filters { background: var(--bg); } .list { box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax); }
+  .top .lede { color: var(--ink); max-width: 38em; margin: 24px 0 52px; }
+  .filters { position: sticky; top: 68px; z-index: 5; border-block: 1px solid var(--line); }
   .filters .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-block: 12px; }
   .find { flex: 1 1 260px; }
-  input, select { width: 100%; height: 44px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 9px; background: #fff; font-size: 16px; } input:hover, select:hover { border-color: var(--ink); }
+  input, select { width: 100%; height: 44px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 4px; background: var(--bg-2); font-size: 16px; } input:hover, select:hover { border-color: var(--ink); }
   output { min-width: 7em; text-align: right; font-size: 15px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
   .list section { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 16px 40px; padding-top: clamp(48px, 6vw, 80px); }
-  h2 { font-size: 24px; letter-spacing: -0.03em; line-height: 1.2; position: sticky; top: 158px; align-self: start; }
+  h2 { font-size: clamp(24px, 2.2vw, 32px); line-height: 1.05; position: sticky; top: 164px; align-self: start; }
   details { border-top: 1px solid var(--line); scroll-margin-top: 150px; } details:last-child { border-bottom: 1px solid var(--line); }
   summary { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 16px; align-items: baseline; padding-block: 17px; cursor: pointer; list-style: none; line-height: 1.4; }
   summary::-webkit-details-marker { display: none; }
   summary .lamp { align-self: start; margin-top: 6px; } .cap { transition: opacity 0.15s; } summary:hover .cap { text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 0.25em; }
-  details[open] .cap { font-weight: 550; } .st { font-size: 15px; color: var(--ink-2); white-space: nowrap; }
+  details[open] .cap { font-weight: 600; } .st { font-size: 15px; color: var(--ink-2); white-space: nowrap; }
   dl { margin: 0; padding: 4px 0 32px 28px; display: grid; gap: 20px; }
   dt { font-weight: 550; font-size: 15px; } dd { margin: 4px 0 0; max-width: 66ch; font-size: 16px; color: var(--ink-2); overflow-wrap: anywhere; } dd a { color: var(--ink); }
   .none { padding-top: 56px; font-size: 19px; } .none button { border: 0; background: none; padding: 10px 0; text-decoration: underline; cursor: pointer; }
   .src { margin: 0; padding-block: 48px 96px; color: var(--ink-2); font-size: 15px; max-width: 46em; }
+  :global(header) { background: linear-gradient(var(--bg) 60%, rgb(7 6 8 / 0.75)) !important; }
   [hidden] { display: none !important; }
   @media (max-width: 860px) { .list section { grid-template-columns: minmax(0, 1fr); } h2 { position: static; } }
   @media (max-width: 640px) {

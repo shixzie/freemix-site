@@ -2,15 +2,25 @@
 
 The website for [FreeMix](https://github.com/shixzie/freemix), an open live production system written in Blood.
 
-Built with [Astro](https://astro.build) and no UI framework. Motion is CSS plus a little vanilla TypeScript, and everything respects `prefers-reduced-motion`.
+Built with [Astro](https://astro.build) and no UI framework. The 3D venue uses [three.js](https://threejs.org), which only the home page loads, after the page can be read. Everything respects `prefers-reduced-motion`, and without WebGL a still picture stands in.
 
 ## Pages
 
-- `/` the landing page. Its first screen is a working switcher with Preview, Program, four transitions, a T-bar and a title key (`src/scripts/switcher.ts`). The replay demo steps through 24 frames, each one picture that holds four camera angles (`src/components/Replay.astro`, `public/replay/`).
+- `/` a concert in 3D that the visitor directs. The camera moves through the venue as the page scrolls: each section names its place with `data-place`.
 - `/features/` every row of the FreeMix ledger, with search and filters. `/features/#SW-001` opens one row.
 - `/roadmap/` what stands before a first release, the nine phases, and recent changes
 
-The pictures in `src/assets/scenes/` and `public/replay/` are 3D renders made for this site. They are not photographs and not screenshots of FreeMix, so keep the demo labelled as a demo.
+## The venue
+
+All in `src/scripts/venue/`:
+
+- `world.ts` the stage, band, crowd and lights. A picture of it depends only on the moment it is given, so the replay section can hold and step through one.
+- `puppet.ts` the performers, `effects.ts` the shaders (beams, LED wall, crowd, confetti, flames), `looks.ts` the three light looks. The page takes its accent colour from the look.
+- `stage.ts` draws the big picture and the five small ones on the camera buttons, and lowers the resolution on slow machines.
+- `director.ts` connects the page to the venue: cameras, keys, faders, the replay, and the game.
+- `game.ts` the rules and timing of the game. `sound.ts` plays its song from oscillators and noise.
+
+The venue is a demo made for this site. It is not a picture of the FreeMix app, and the page says so: keep it that way.
 
 ## Develop
 
@@ -34,7 +44,7 @@ These are written by hand, so read them again after a sync:
 - `src/data/updates.ts`: "What changed recently", one entry per sync, newest first
 - `src/pages/index.astro`: the measured figures and the platform table, which come from the notes of the ledger rows they link to
 
-`public/og.png` is the picture shown when the site is shared. Take it again from the first screen, at 1200 by 630, if the design changes.
+`public/og.png` is the picture shown when the site is shared, and `public/venue/poster.jpg` is the still behind every page. Take both again from the first screen if the venue changes.
 
 ## Deploy
 

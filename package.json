@@ -11,11 +11,14 @@
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
+    "@fontsource-variable/anybody": "^6.0.0",
     "@fontsource-variable/geist": "^6.0.0",
     "@fontsource-variable/geist-mono": "^6.0.0",
-    "astro": "^7.4.1"
+    "astro": "^7.4.1",
+    "three": "^0.188.0"
   },
   "devDependencies": {
+    "@types/three": "^0.188.0",
     "smol-toml": "^1.9.1",
     "wrangler": "^4.149.0"
   }

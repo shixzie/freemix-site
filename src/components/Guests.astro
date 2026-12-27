@@ -1,0 +1,39 @@
+---
+// Eight people in a call. Choose one to see whose voices reach them: everybody's but their own.
+const people = ['Ana', 'Ben', 'Chloe', 'Dev', 'Phone 1', 'Phone 2', 'Phone 3', 'Phone 4'];
+const seat = (i: number) => { const a = (i / 8) * Math.PI * 2 - Math.PI / 2; return { x: 50 + Math.cos(a) * 41, y: 50 + Math.sin(a) * 41 }; };
+---
+<div class="ring" data-ring data-hear="0">
+  <svg viewBox="0 0 100 100" aria-hidden="true">
+    {people.map((_, to) => <g class:list={{ on: to === 0 }} data-to={to}>{people.map((_, from) => {
+      if (from === to) return null;
+      const a = seat(from), b = seat(to), d = `M${a.x.toFixed(1)} ${a.y.toFixed(1)}Q50 50 ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+      return <><path d={d} /><path class="voice" pathLength="100" d={d} style={`--d:${-from * 0.37}s`} /></>;
+    })}</g>)}
+  </svg>
+  {people.map((p, i) => { const s = seat(i); return <button type="button" aria-pressed={String(i === 0)} data-seat={i} style={`left:${s.x}%;top:${s.y}%`}>{p}</button>; })}
+  <p data-heard aria-live="polite"><b>Ana</b> hears the other seven</p>
+</div>
+<style>
+  .ring { position: relative; width: min(100%, 560px); aspect-ratio: 1; margin-inline: auto; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  g { opacity: 0; transition: opacity 0.25s; } g.on { opacity: 1; }
+  path { fill: none; stroke: var(--line-2); stroke-width: 0.3; }
+  .voice { stroke: var(--hot-2); stroke-width: 0.9; stroke-linecap: round; stroke-dasharray: 7 93; animation: voice 1.9s linear var(--d) infinite; }
+  @keyframes voice { from { stroke-dashoffset: 7; } to { stroke-dashoffset: -93; } }
+  button { position: absolute; width: clamp(62px, 19%, 98px); aspect-ratio: 1; padding: 0; translate: -50% -50%; border-radius: 50%; border: 2px solid var(--line-2); background: #141116; font-weight: 600; font-size: clamp(13px, 1.2vw, 16px); cursor: pointer; transition: background 0.15s, color 0.15s, scale 0.25s var(--ease); }
+  button:hover { border-color: var(--ink); }
+  button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #070608; scale: 1.14; }
+  p { position: absolute; left: 50%; top: 50%; translate: -50% -50%; margin: 0; padding: 12px; width: 9.5em; text-align: center; line-height: 1.35; background: radial-gradient(closest-side, #070608 62%, transparent); } p b { font-weight: 650; }
+</style>
+<script>
+  const ring = document.querySelector<HTMLElement>('[data-ring]')!;
+  const seats = [...ring.querySelectorAll<HTMLButtonElement>('[data-seat]')];
+  seats.forEach((seat, i) => seat.addEventListener('click', () => {
+    seats.forEach((s, k) => s.setAttribute('aria-pressed', String(k === i)));
+    ring.querySelectorAll('[data-to]').forEach((g, k) => g.classList.toggle('on', k === i));
+    const name = document.createElement('b');
+    name.textContent = seat.textContent;
+    ring.querySelector('[data-heard]')!.replaceChildren(name, ' hears the other seven');
+  }));
+</script>

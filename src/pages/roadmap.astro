@@ -5,6 +5,12 @@ import { STATUS, features, generatedFrom } from '../data/ledger';
 import { BEFORE_RELEASE, PHASES } from '../data/phases';
 import { UPDATES } from '../data/updates';
 import { REPO, url } from '../data/site';
+// The nine phases as stops on a route. x and y are percentages of the map.
+const stops = [[7, 74], [18, 40], [29, 70], [40, 34], [50, 66], [61, 28], [71, 60], [82, 24], [93, 52]].map(([x, y], i) => {
+  const rows = features.filter((f) => f.phase === i + 1), lit = rows.filter((f) => f.status === 'exercised').length;
+  return { x, y, n: i + 1, title: PHASES[i].title, rows: rows.length, lit, part: (lit / rows.length) * 100 };
+});
+const route = stops.map((s, i) => { if (!i) return `M${s.x * 10} ${s.y * 4}`; const p = stops[i - 1], m = (p.x + s.x) * 5; return `C${m} ${p.y * 4} ${m} ${s.y * 4} ${s.x * 10} ${s.y * 4}`; }).join('');
 const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 <Base title="Roadmap · FreeMix" description="What stands between FreeMix and a first release, where each of its nine phases is, and what changed recently." current="roadmap">
@@ -12,6 +18,10 @@ const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en
     <div class="wrap">
       <h1>The road to a first release</h1>
       <p class="lede">The features largely exist and pass tests on Linux with simulated equipment. Before a first release, FreeMix has to prove itself with graphics cards, cameras and people. There is no release date.</p>
+      <div class="map">
+        <svg viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"><path d={route} /><path class="walk" pathLength="100" d={route} /></svg>
+        <ol>{stops.map((s) => <li style={`--x:${s.x}%;--y:${s.y}%;--p:${s.part}`}><a href={`#phase-${s.n}`}><b>{s.n}</b><span>{s.title}<small>{s.lit} of {s.rows} work in tests</small></span></a></li>)}</ol>
+      </div>
     </div>
   </section>
 
@@ -24,7 +34,7 @@ const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en
 
   <section class="band">
     <div class="wrap">
-      <div class="head"><h2>The nine phases</h2><p class="lede">Work runs on all of them at once. Each dot is one feature: filled works in tests, half is partly connected, empty is groundwork.</p></div>
+      <div class="head"><h2>The nine phases</h2><p class="lede">Work runs on all of them at once. Each light is one feature: lit works in tests, half is partly connected, empty is groundwork.</p></div>
       <ol class="phases">
         {PHASES.map((p) => {
           const rows = features.filter((f) => f.phase === p.n);
@@ -55,14 +65,25 @@ const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en
           </li>
         ))}
       </ol>
-      <p class="src">Status from the FreeMix ledger at <a href={`${REPO}/commit/${generatedFrom.commit}`} rel="noopener">{generatedFrom.commit}</a>, {day(generatedFrom.date)}. Updates before December 2026 describe the earlier Rust version.</p>
+      <p class="src">Status from the FreeMix ledger at <a href={`${REPO}/commit/${generatedFrom.commit}`} rel="noopener">{generatedFrom.commit}</a>, {day(generatedFrom.date)}.</p>
     </div>
   </section>
 </Base>
 
 <style>
-  .top { padding-block: clamp(56px, 7vw, 104px); }
-  .top .lede { max-width: 38em; margin: 24px 0 0; }
+  .top { padding-block: clamp(90px, 15vh, 180px) clamp(60px, 7vw, 110px); background: linear-gradient(rgb(7 6 8 / 0.35), rgb(7 6 8 / 0.8) 55%, var(--bg-2)); }
+  .band { background: var(--bg); } .tint { background: var(--bg-2); }
+
+  .top h1 { font-size: clamp(44px, 6.4vw, 104px); }
+  .map { position: relative; margin-top: 40px; height: clamp(340px, 34vw, 500px); }
+  .map svg { position: absolute; inset: 0; width: 100%; height: 100%; } .map path { fill: none; stroke: var(--line-2); stroke-width: 3; vector-effect: non-scaling-stroke; }
+  .map .walk { stroke: var(--hot-2); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 3 97; animation: walk 9s linear infinite; vector-effect: none; stroke-width: 6; }
+  @keyframes walk { from { stroke-dashoffset: 3; } to { stroke-dashoffset: -97; } }
+  .map li { position: absolute; left: var(--x); top: var(--y); }
+  .map a { position: absolute; display: block; translate: -50% -34px; width: 11.5em; text-align: center; text-decoration: none; font-size: 15px; line-height: 1.25; font-weight: 600; }
+  .map b { position: relative; display: grid; place-items: center; width: 68px; height: 68px; margin: 0 auto 10px; border-radius: 50%; font: 850 24px/1 var(--display); background: radial-gradient(closest-side, #0d0b0f 82%, transparent 83%), conic-gradient(var(--hot) calc(var(--p) * 1%), #3a3338 0); transition: scale 0.25s var(--ease); }
+  .map a:hover b { scale: 1.16; } .map small { display: block; margin-top: 3px; font-size: 13px; font-weight: 450; color: var(--ink-2); }
+  .top .lede { color: var(--ink); max-width: 38em; margin: 24px 0 0; }
   ul, ol { list-style: none; margin: 0; padding: 0; }
   .before { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 32px 56px; }
   .before li { padding-block: 24px; border-top: 1px solid var(--line-2); } .before li:last-child { padding-bottom: 0; }
@@ -71,7 +92,7 @@ const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en
   .phases > li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 20px 56px; padding-block: 36px; border-top: 1px solid var(--line); scroll-margin-top: 80px; }
   .name { display: flex; gap: 18px; } .n { flex: 0 0 1.1em; color: var(--ink-2); font-size: 19px; line-height: 1.3; font-variant-numeric: tabular-nums; }
   .body p { margin: 18px 0 0; max-width: 42em; font-size: 16px; } .open { color: var(--ink-2); } .open b { font-weight: 550; color: var(--ink); }
-  .rows { display: flex; flex-wrap: wrap; margin: 14px 0 -8px -8px; } .rows a { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; } .rows a:hover { background: var(--line); }
+  .rows { display: flex; flex-wrap: wrap; margin: 14px 0 -8px -8px; } .rows a { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; } .rows a:hover { background: var(--line-2); }
 
   .log { border-top: 1px solid var(--line); }
   .log ol > li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 12px 56px; padding-block: 32px; border-top: 1px solid var(--line); }
@@ -79,5 +100,9 @@ const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en
   .log ul { margin-top: 12px; display: grid; gap: 10px; max-width: 42em; color: var(--ink-2); font-size: 16px; }
   .log ul li { padding-left: 20px; position: relative; } .log ul li::before { content: ''; position: absolute; left: 0; top: 0.75em; width: 8px; height: 1px; background: var(--ink); }
   .src { margin: 40px 0 0; font-size: 15px; color: var(--ink-2); max-width: 46em; }
+  .phases h3 { font: 800 clamp(20px, 1.8vw, 26px)/1.1 var(--display); font-stretch: 125%; letter-spacing: -0.03em; } .phases .n { font: 850 clamp(20px, 1.8vw, 26px)/1.1 var(--display) !important; color: var(--hot) !important; }
+  @media (max-width: 1100px) {
+    .map { height: auto; } .map svg { display: none; } .map ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 28px 14px; } .map li, .map a { position: static; translate: none; width: auto; }
+  }
   @media (max-width: 860px) { .before, .phases > li, .log ol > li { grid-template-columns: minmax(0, 1fr); } }
 </style>

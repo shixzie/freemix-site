@@ -3,8 +3,8 @@ import '../styles/global.css';
 import Logo from '../components/Logo.astro';
 import { REPO, url } from '../data/site';
 
-interface Props { title: string; description: string; current?: 'features' | 'roadmap'; index?: boolean }
-const { title, description, current, index = true } = Astro.props;
+interface Props { title: string; description: string; current?: 'features' | 'roadmap'; index?: boolean; live?: boolean }
+const { title, description, current, index = true, live = false } = Astro.props;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const image = Astro.site ? new URL(url('og.png'), Astro.site).href : undefined;
 const links = [
@@ -17,7 +17,7 @@ const links = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#070608" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {!index && <meta name="robots" content="noindex" />}
@@ -30,11 +30,12 @@ const links = [
     {image && <meta property="og:image" content={image} />}
     {image && <meta property="og:image:width" content="1200" />}
     {image && <meta property="og:image:height" content="630" />}
-    {image && <meta property="og:image:alt" content="The FreeMix site, with a live switcher showing a basketball arena on Program" />}
+    {image && <meta property="og:image:alt" content="The FreeMix site, showing a live concert in 3D with five camera buttons" />}
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
   </head>
-  <body>
+  <body class:list={{ venue: live }}>
+    <div class="poster" aria-hidden="true"></div>
     <a class="skip" href="#main">Skip to content</a>
     <header>
       <nav class="wrap" aria-label="Main">
@@ -61,16 +62,16 @@ const links = [
 </html>
 
 <style>
-  .skip { position: absolute; left: 8px; top: -80px; z-index: 20; background: #fff; border: 1px solid var(--ink); border-radius: 8px; padding: 12px 16px; }
+  .skip { position: absolute; left: 8px; top: -80px; z-index: 20; background: var(--ink); color: #070608; border-radius: 4px; padding: 12px 16px; }
   .skip:focus { top: 8px; }
-  header { position: sticky; top: 0; z-index: 10; background: rgb(255 255 255 / 0.86); backdrop-filter: blur(16px) saturate(1.6); border-bottom: 1px solid var(--line); }
-  header nav { display: flex; align-items: center; gap: clamp(2px, 1.4vw, 16px); height: 64px; }
-  header a { display: inline-flex; align-items: center; height: 44px; padding-inline: 10px; font-size: 15px; font-weight: 450; color: var(--ink-2); text-decoration: none; transition: color 0.15s; }
-  header a:hover, header a[aria-current], header .home { color: var(--ink); }
-  header a[aria-current] { font-weight: 550; }
+  header { position: sticky; top: 0; z-index: 10; background: linear-gradient(rgb(7 6 8 / 0.9), rgb(7 6 8 / 0.55) 60%, transparent); }
+  .venue header { position: fixed; inset-inline: 0; }
+  header nav { display: flex; align-items: center; gap: clamp(0px, 1.2vw, 14px); height: 68px; }
+  header a { display: inline-flex; align-items: center; height: 44px; padding-inline: 12px; font-size: 16px; font-weight: 550; color: var(--ink); text-decoration: none; }
+  header a:not(.home):hover, header a[aria-current] { text-decoration: underline; text-decoration-color: var(--hot); text-decoration-thickness: 3px; text-underline-offset: 9px; }
   header .home { margin-right: auto; padding-left: 0; }
-  header a:last-child { margin-right: -10px; }
-  footer { border-top: 1px solid var(--line); }
+  header a:last-child { margin-right: -12px; }
+  footer { position: relative; z-index: 1; background: var(--bg); border-top: 1px solid var(--line); }
   .foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 40px 64px; padding-block: 64px 48px; font-size: 15px; }
   .foot p { max-width: 30em; margin: 14px 0 0; color: var(--ink-2); }
   .foot nav { display: grid; grid-template-columns: auto auto; gap: 0 48px; align-content: start; }
@@ -78,5 +79,5 @@ const links = [
   .foot nav a:hover { color: var(--ink); }
   .foot .fine { grid-column: 1 / -1; font-size: 14px; max-width: none; margin: 0; padding-top: 24px; border-top: 1px solid var(--line); }
   @media (max-width: 720px) { .foot { grid-template-columns: minmax(0, 1fr); } }
-  @media (max-width: 400px) { header a { font-size: 14px; padding-inline: 7px; } }
+  @media (max-width: 400px) { header a { font-size: 15px; padding-inline: 7px; } header a:last-child { margin-right: -7px; } header .home { zoom: 0.78; } }
 </style>
