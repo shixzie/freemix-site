@@ -1,0 +1,114 @@
+---
+import Base from '../layouts/Base.astro';
+import StatusBar from '../components/StatusBar.astro';
+import Clip from '../components/Clip.astro';
+import { AREAS, STATUS, STATUS_KEYS, features, generatedFrom, totals } from '../data/ledger';
+import { REPO } from '../data/site';
+const areas = Object.values(AREAS).map((a) => ({ ...a, rows: features.filter((f) => f.area.key === a.key) }));
+---
+<Base title="Features and status · FreeMix" description={`All ${features.length} features FreeMix is building, with what works, how it was tested and what is still missing.`} current="features">
+  <section class="top">
+    <Clip name="hero" still eager />
+    <div class="wrap">
+      <h1>What works, and what does not yet</h1>
+      <p class="lede">Every feature FreeMix is building has a record in the source code. Open a row to see what it must do, what has been shown, and what is left.</p>
+      <StatusBar rows={features} legend />
+    </div>
+  </section>
+
+  <form class="filters" role="search" data-filters>
+    <div class="wrap">
+      <label class="find"><span class="sr">Search features</span><input type="search" id="q" name="q" placeholder="Search, for example SRT or replay" autocomplete="off" /></label>
+      <label><span class="sr">Area</span><select id="area" name="area"><option value="">All areas</option>{areas.map((a) => <option value={a.key}>{a.label}</option>)}</select></label>
+      <label><span class="sr">Status</span><select id="status" name="status"><option value="">Any status</option>{STATUS_KEYS.map((s) => <option value={s}>{STATUS[s].label} ({totals[s]})</option>)}</select></label>
+      <output data-count>{features.length} features</output>
+    </div>
+  </form>
+
+  <div class="wrap list">
+    {areas.map((a) => (
+      <section data-area={a.key} aria-labelledby={`h-${a.key}`}>
+        <h2 id={`h-${a.key}`}>{a.label}</h2>
+        <div>
+          {a.rows.map((f) => (
+            <details id={f.id} data-status={f.status}>
+              <summary><span class={`lamp ${f.status}`}></span><span class="cap">{f.capability}</span><span class="st">{STATUS[f.status].label}</span></summary>
+              <dl>
+                <div><dt>Must do</dt><dd>{f.acceptance}</dd></div>
+                <div><dt>Shown so far, and still open</dt><dd>{f.gap}</dd></div>
+                <div><dt>Evidence</dt><dd>{f.tests ? `${f.tests} named ${f.tests === 1 ? 'test' : 'tests'}` : 'None yet'} in the <a href={`${REPO}/blob/${generatedFrom.commit}/blood/coverage.md`} rel="noopener">coverage table</a>, under {f.id}.</dd></div>
+              </dl>
+            </details>
+          ))}
+        </div>
+      </section>
+    ))}
+    <p class="none" data-none hidden>No feature matches. <button type="button" data-reset>Clear the filters</button></p>
+    <p class="src">Taken from the FreeMix ledger at <a href={`${REPO}/commit/${generatedFrom.commit}`} rel="noopener">{generatedFrom.commit}</a>, {generatedFrom.date}. The notes are the project’s own engineering records, word for word. No feature is certified for production use.</p>
+  </div>
+</Base>
+
+<style>
+  .top { position: relative; isolation: isolate; padding-block: clamp(120px, 26vh, 300px) 64px; --shade: linear-gradient(rgb(11 11 12 / 0.45), rgb(11 11 12 / 0.88) 62%, var(--bg)); }
+  .top h1 { font-size: clamp(44px, 7vw, 112px); }
+  .list, .filters { background: var(--bg); } .list { box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax); }
+  .top .lede { color: var(--ink); max-width: 38em; margin: 24px 0 52px; }
+  .filters { position: sticky; top: 68px; z-index: 5; border-block: 1px solid var(--line); }
+  .filters .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-block: 12px; }
+  .find { flex: 1 1 260px; }
+  input, select { width: 100%; height: 44px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 4px; background: var(--bg-2); font-size: 16px; } input:hover, select:hover { border-color: var(--ink); }
+  output { min-width: 7em; text-align: right; font-size: 15px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .list section { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 16px 40px; padding-top: clamp(48px, 6vw, 80px); }
+  h2 { font-size: clamp(24px, 2.2vw, 32px); line-height: 1.05; position: sticky; top: 164px; align-self: start; }
+  details { border-top: 1px solid var(--line); scroll-margin-top: 150px; } details:last-child { border-bottom: 1px solid var(--line); }
+  summary { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 16px; align-items: baseline; padding-block: 17px; cursor: pointer; list-style: none; line-height: 1.4; }
+  summary::-webkit-details-marker { display: none; }
+  summary .lamp { align-self: start; margin-top: 6px; } .cap { transition: opacity 0.15s; } summary:hover .cap { text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 0.25em; }
+  details[open] .cap { font-weight: 600; } .st { font-size: 15px; color: var(--ink-2); white-space: nowrap; }
+  dl { margin: 0; padding: 4px 0 32px 28px; display: grid; gap: 20px; }
+  dt { font-weight: 550; font-size: 15px; } dd { margin: 4px 0 0; max-width: 66ch; font-size: 16px; color: var(--ink-2); overflow-wrap: anywhere; } dd a { color: var(--ink); }
+  .none { padding-top: 56px; font-size: 19px; } .none button { border: 0; background: none; padding: 10px 0; text-decoration: underline; cursor: pointer; }
+  .src { margin: 0; padding-block: 48px 96px; color: var(--ink-2); font-size: 15px; max-width: 46em; }
+  :global(header) { background: linear-gradient(var(--bg) 60%, rgb(11 11 12 / 0.75)) !important; }
+  [hidden] { display: none !important; }
+  @media (max-width: 860px) { .list section { grid-template-columns: minmax(0, 1fr); } h2 { position: static; } }
+  @media (max-width: 640px) {
+    .filters { position: static; } .filters label:not(.find) { flex: 1 1 130px; } output { text-align: left; }
+    summary { grid-template-columns: 12px minmax(0, 1fr); } .st { grid-column: 2; margin-top: -12px; } details { scroll-margin-top: 80px; } dl { padding-left: 0; }
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-filters]')!;
+  const [q, area, status] = ['q', 'area', 'status'].map((n) => form.elements.namedItem(n) as HTMLInputElement | HTMLSelectElement);
+  const rows = [...document.querySelectorAll<HTMLDetailsElement>('details')].map((el) => ({ el, text: `${el.id} ${el.textContent}`.toLowerCase() }));
+  const sections = [...document.querySelectorAll<HTMLElement>('[data-area]')];
+
+  const filter = () => {
+    const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const { el, text } of rows) {
+      const inArea = !area.value || el.closest<HTMLElement>('[data-area]')!.dataset.area === area.value;
+      el.hidden = !(inArea && (!status.value || el.dataset.status === status.value) && words.every((w) => text.includes(w)));
+      if (!el.hidden) shown++;
+    }
+    for (const s of sections) s.hidden = !s.querySelector('details:not([hidden])');
+    document.querySelector('[data-count]')!.textContent = `${shown} ${shown === 1 ? 'feature' : 'features'}`;
+    document.querySelector<HTMLElement>('[data-none]')!.hidden = shown > 0;
+  };
+  const reset = () => { form.reset(); filter(); };
+  // A link to one feature opens it, whatever is filtered.
+  const openLinked = () => {
+    const row = rows.find((r) => r.el.id === decodeURIComponent(location.hash.slice(1)))?.el;
+    if (!row) return;
+    reset();
+    row.open = true;
+    row.scrollIntoView();
+  };
+  form.addEventListener('input', filter);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  document.querySelector('[data-reset]')!.addEventListener('click', () => { reset(); q.focus(); });
+  addEventListener('hashchange', openLinked);
+  filter();
+  openLinked();
+</script>

@@ -1,0 +1,21 @@
+{
+  "clips": {
+    "crew": { "source": "https://www.pexels.com/video/3433789/", "from": 0, "seconds": 12, "cover": "crew-screen.png" },
+    "technicians": { "source": "https://www.pexels.com/video/2842988/", "from": 0 },
+    "switcher": { "source": "https://www.pexels.com/video/15711167/", "from": 4 },
+    "camera": { "source": "https://www.pexels.com/video/8041941/", "from": 1 },
+    "singer": { "source": "https://www.pexels.com/video/3859036/", "from": 38 },
+    "band": { "source": "https://www.pexels.com/video/13630903/", "from": 44 },
+    "crowd": { "source": "https://www.pexels.com/video/15954570/", "from": 0 },
+    "desk": { "source": "https://www.pexels.com/video/16175311/", "from": 5, "seconds": 12 },
+    "replay": { "source": "https://www.pexels.com/video/13630903/", "from": 13 }
+  },
+  "angles": [
+    { "key": "singer", "name": "Singer" },
+    { "key": "band", "name": "Band" },
+    { "key": "crowd", "name": "Crowd" },
+    { "key": "camera", "name": "Camera" },
+    { "key": "switcher", "name": "Switcher" },
+    { "key": "technicians", "name": "Backstage" }
+  ]
+}
