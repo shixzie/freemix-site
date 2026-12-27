@@ -2,25 +2,31 @@
 
 The website for [FreeMix](https://github.com/shixzie/freemix), an open live production system written in Blood.
 
-Built with [Astro](https://astro.build) and no UI framework. The 3D venue uses [three.js](https://threejs.org), which only the home page loads, after the page can be read. Everything respects `prefers-reduced-motion`, and without WebGL a still picture stands in.
+Built with [Astro](https://astro.build) and no UI framework. Everything respects `prefers-reduced-motion`.
 
 ## Pages
 
-- `/` a concert in 3D that the visitor directs. The camera moves through the venue as the page scrolls: each section names its place with `data-place`.
+- `/` what FreeMix is, with a working switcher and replay on stock footage
 - `/features/` every row of the FreeMix ledger, with search and filters. `/features/#SW-001` opens one row.
 - `/roadmap/` what stands before a first release, the nine phases, and recent changes
 
-## The venue
+## Footage
 
-All in `src/scripts/venue/`:
+The videos are free stock clips. `src/data/footage.json` lists each one with its source page and the second it starts at. To make the site's files from the downloads, put them in one folder, name each after its key (`singer.mp4`, `crew.mov`; `replay` and `band` are the same clip), and run, with ffmpeg installed:
 
-- `world.ts` the stage, band, crowd and lights. A picture of it depends only on the moment it is given, so the replay section can hold and step through one.
-- `puppet.ts` the performers, `effects.ts` the shaders (beams, LED wall, crowd, confetti, flames), `looks.ts` the three light looks. The page takes its accent colour from the look.
-- `stage.ts` draws the big picture and the five small ones on the camera buttons, and lowers the resolution on slow machines.
-- `director.ts` connects the page to the venue: cameras, keys, faders, the replay, and the game.
-- `game.ts` the rules and timing of the game. `sound.ts` plays its song from oscillators and noise.
+```sh
+FOOTAGE_DIR=~/clips npm run footage
+```
 
-The venue is a demo made for this site. It is not a picture of the FreeMix app, and the page says so: keep it that way.
+A clip can name a `cover`, a picture laid over a part that must not show. The control room uses one to switch off its largest monitor, which carried a real news channel.
+
+That writes four videos and their stills to `public/footage/`:
+
+- `hero` and `desk` loop behind a section. `src/scripts/loops.ts` plays them only on screen, and one button pauses them.
+- `angles` holds the switcher's six sources in one picture, so they stay in step and need one decoder. `src/scripts/switcher.ts` cuts it up.
+- `replay` has a key frame on every frame, so stepping is immediate.
+
+A section whose files are missing is left out of the build. Pexels clips are free to use on a product site, but must not suggest that the people or brands in them endorse FreeMix ([licence](https://www.pexels.com/license/)). The footage is not a picture of the FreeMix app, and the page says so: keep it that way.
 
 ## Develop
 
@@ -44,11 +50,11 @@ These are written by hand, so read them again after a sync:
 - `src/data/updates.ts`: "What changed recently", one entry per sync, newest first
 - `src/pages/index.astro`: the measured figures and the platform table, which come from the notes of the ledger rows they link to
 
-`public/og.png` is the picture shown when the site is shared, and `public/venue/poster.jpg` is the still behind every page. Take both again from the first screen if the venue changes.
+`public/og.jpg` is the picture shown when the site is shared. Take it again from the first screen, at 1200 by 630, if that changes.
 
 ## Deploy
 
-The site is hosted as a Cloudflare Worker that serves the static build with [Workers static assets](https://developers.cloudflare.com/workers/static-assets/); there is no Worker script. `wrangler.jsonc` points the Worker at `dist/`, unknown paths get `404.html`, and `public/_headers` makes hashed assets cache forever.
+The site is hosted as a Cloudflare Worker that serves the static build with [Workers static assets](https://developers.cloudflare.com/workers/static-assets/). A small Worker, `worker/index.js`, answers only for the videos: Safari plays video in byte ranges, which static assets do not give. `wrangler.jsonc` points the Worker at `dist/`, unknown paths get `404.html`, and `public/_headers` makes hashed assets cache forever.
 
 ```sh
 npm run preview   # build, then serve through wrangler locally on :8787

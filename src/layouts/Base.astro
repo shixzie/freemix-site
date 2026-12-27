@@ -3,10 +3,10 @@ import '../styles/global.css';
 import Logo from '../components/Logo.astro';
 import { REPO, url } from '../data/site';
 
-interface Props { title: string; description: string; current?: 'features' | 'roadmap'; index?: boolean; live?: boolean }
-const { title, description, current, index = true, live = false } = Astro.props;
+interface Props { title: string; description: string; current?: 'features' | 'roadmap'; index?: boolean; over?: boolean }
+const { title, description, current, index = true, over = false } = Astro.props;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
-const image = Astro.site ? new URL(url('og.png'), Astro.site).href : undefined;
+const image = Astro.site ? new URL(url('og.jpg'), Astro.site).href : undefined;
 const links = [
   { href: url('features/'), label: 'Features', key: 'features' },
   { href: url('roadmap/'), label: 'Roadmap', key: 'roadmap' },
@@ -17,7 +17,7 @@ const links = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#070608" />
+    <meta name="theme-color" content="#0b0b0c" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {!index && <meta name="robots" content="noindex" />}
@@ -30,12 +30,11 @@ const links = [
     {image && <meta property="og:image" content={image} />}
     {image && <meta property="og:image:width" content="1200" />}
     {image && <meta property="og:image:height" content="630" />}
-    {image && <meta property="og:image:alt" content="The FreeMix site, showing a live concert in 3D with five camera buttons" />}
+    {image && <meta property="og:image:alt" content="A broadcast control room, with the words Open software for live production" />}
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
   </head>
-  <body class:list={{ venue: live }}>
-    <div class="poster" aria-hidden="true"></div>
+  <body class:list={{ over }}>
     <a class="skip" href="#main">Skip to content</a>
     <header>
       <nav class="wrap" aria-label="Main">
@@ -61,11 +60,20 @@ const links = [
   </body>
 </html>
 
+<script>
+  // Over a picture the header is clear; once the page has moved it needs a ground.
+  const header = document.querySelector('header')!;
+  const ground = () => header.toggleAttribute('data-solid', scrollY > 40);
+  addEventListener('scroll', ground, { passive: true });
+  ground();
+</script>
+
 <style>
-  .skip { position: absolute; left: 8px; top: -80px; z-index: 20; background: var(--ink); color: #070608; border-radius: 4px; padding: 12px 16px; }
+  .skip { position: absolute; left: 8px; top: -80px; z-index: 20; background: var(--ink); color: #0b0b0c; border-radius: 4px; padding: 12px 16px; }
   .skip:focus { top: 8px; }
-  header { position: sticky; top: 0; z-index: 10; background: linear-gradient(rgb(7 6 8 / 0.9), rgb(7 6 8 / 0.55) 60%, transparent); }
-  .venue header { position: fixed; inset-inline: 0; }
+  header { position: sticky; top: 0; z-index: 10; background: linear-gradient(rgb(11 11 12 / 0.9), rgb(11 11 12 / 0.55) 60%, transparent); }
+  .over header { position: fixed; inset-inline: 0; }
+  header[data-solid] { background: rgb(11 11 12 / 0.96); }
   header nav { display: flex; align-items: center; gap: clamp(0px, 1.2vw, 14px); height: 68px; }
   header a { display: inline-flex; align-items: center; height: 44px; padding-inline: 12px; font-size: 16px; font-weight: 550; color: var(--ink); text-decoration: none; }
   header a:not(.home):hover, header a[aria-current] { text-decoration: underline; text-decoration-color: var(--hot); text-decoration-thickness: 3px; text-underline-offset: 9px; }

@@ -24,8 +24,8 @@ const mid = (i: number) => 230 + i * 40;
   .flow { stroke: var(--hot-2); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 5 95; animation: flow 6s linear var(--d) infinite; vector-effect: none; opacity: 0; }
   @supports (vector-effect: non-scaling-stroke) { .flow { vector-effect: non-scaling-stroke; } }
   @keyframes flow { 0% { stroke-dashoffset: 5; opacity: 1; } 50%, 100% { stroke-dashoffset: -96; opacity: 1; } }
-  .core { align-self: center; margin-top: 44px; min-height: 262px; display: flex; flex-direction: column; justify-content: center; padding: 28px; background: var(--ink); color: #070608; border-radius: 4px; box-shadow: 0 0 90px -10px color-mix(in srgb, var(--hot) 75%, transparent); }
-  .core strong { font: 850 34px/1 var(--display); font-stretch: 130%; letter-spacing: -0.04em; margin-bottom: 8px; }
+  .core { align-self: center; margin-top: 44px; min-height: 262px; display: flex; flex-direction: column; justify-content: center; padding: 28px; background: var(--ink); color: #0b0b0c; border-radius: 4px; }
+  .core strong { font: 650 34px/1 var(--font); letter-spacing: -0.04em; margin-bottom: 8px; }
   .core p { margin: 10px 0 0; font-size: 16px; line-height: 1.5; color: #3a3532; }
   @media (max-width: 960px) {
     .patch { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; }

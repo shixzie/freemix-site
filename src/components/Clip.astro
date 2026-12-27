@@ -1,0 +1,21 @@
+---
+// A silent, looping picture behind a section. The still shows first; the video loads when it comes near.
+import { has } from '../data/footage';
+import { url } from '../data/site';
+interface Props { name: 'hero' | 'desk'; still?: boolean; eager?: boolean }
+const { name, still = false, eager = false } = Astro.props;
+---
+<div class="clip" aria-hidden="true">
+  {has(name) && <img src={url(`footage/${name}.jpg`)} alt="" width="1600" height="900" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} />}
+  {!still && has(name) && <video muted loop playsinline preload="none" tabindex="-1" src={url(`footage/${name}.mp4`)} data-loop></video>}
+</div>
+<style>
+  .clip { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: var(--bg-2); }
+  img, video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .clip::after { content: ''; position: absolute; inset: 0; background: var(--shade); }
+  video { opacity: 0; transition: opacity 0.6s; } video[data-on] { opacity: 1; }
+</style>
+<script>
+  import { watchLoops } from '../scripts/loops';
+  watchLoops();
+</script>

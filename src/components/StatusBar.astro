@@ -8,10 +8,10 @@ const text = STATUS_KEYS.filter((s) => n[s]).map((s) => `${n[s]} ${STATUS[s].lab
 <div class="bar" role="img" aria-label={text}>{STATUS_KEYS.filter((s) => n[s]).map((s) => <i class={s} style={`flex:${n[s]}`}></i>)}</div>
 {legend && <ul>{STATUS_KEYS.map((s) => <li><strong>{n[s]}</strong><b><span class={`lamp ${s}`}></span>{STATUS[s].label}</b><p>{STATUS[s].means}</p></li>)}</ul>}
 <style>
-  .bar { display: flex; gap: 3px; height: 14px; transform: skewX(-8deg); }
+  .bar { display: flex; gap: 3px; height: 14px; }
   .bar i { background: var(--hot); } .bar .adapter { background: var(--ink-2); } .bar .blocked { background: var(--line-2); }
   ul { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 40px; }
-  strong { display: block; font: 850 56px/1 var(--display); font-stretch: 135%; letter-spacing: -0.04em; line-height: 1; margin-bottom: 14px; font-variant-numeric: tabular-nums; }
+  strong { display: block; font: 650 56px/1 var(--font); letter-spacing: -0.04em; line-height: 1; margin-bottom: 14px; font-variant-numeric: tabular-nums; }
   b { display: flex; align-items: center; gap: 9px; font-weight: 550; } p { margin: 4px 0 0; color: var(--ink-2); font-size: 16px; line-height: 1.5; max-width: 24em; }
   @media (max-width: 760px) { ul { grid-template-columns: minmax(0, 1fr); } li { display: grid; grid-template-columns: 116px minmax(0, 1fr); } strong { grid-row: 1 / 3; } }
 </style>

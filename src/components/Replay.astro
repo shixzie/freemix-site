@@ -1,0 +1,58 @@
+---
+// Scrub, step and slow down one real clip. Every frame of footage/replay.mp4 is a key frame.
+import { url } from '../data/site';
+const speeds = [25, 50, 100];
+---
+<div class="rp" data-replay role="group" aria-label="Replay demo">
+  <div class="screen"><video muted loop playsinline preload="metadata" tabindex="-1" poster={url('footage/replay.jpg')} src={url('footage/replay.mp4')} data-clip></video><output data-time aria-live="off">00:00:00</output></div>
+  <input type="range" min="0" max="149" value="0" data-jog aria-label="Position in the clip, in frames" />
+  <div class="keys">
+    <button type="button" class="go" data-go>Play</button>
+    <button type="button" data-step="-1" aria-label="Back one frame">−1</button><button type="button" data-step="1" aria-label="Forward one frame">+1</button>
+    <div role="group" aria-label="Speed">{speeds.map((s) => <button type="button" data-speed={s} aria-pressed={String(s === 50)}>{s}%</button>)}</div>
+  </div>
+</div>
+<style>
+  .screen { position: relative; aspect-ratio: 16 / 9; background: #000; } video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  output { position: absolute; right: 14px; top: 12px; padding: 5px 9px; background: rgb(11 11 12 / 0.82); font: 500 15px/1.2 var(--mono); }
+  input { appearance: none; display: block; width: 100%; height: 48px; margin: 6px 0; cursor: ew-resize; background: repeating-linear-gradient(90deg, var(--line-2) 0 1px, transparent 1px calc((100% - 1px) / 48)) center / 100% 18px no-repeat; }
+  input::-webkit-slider-thumb { appearance: none; width: 6px; height: 40px; background: var(--ink); } input::-moz-range-thumb { width: 6px; height: 40px; border: 0; border-radius: 0; background: var(--ink); }
+  .keys { display: flex; flex-wrap: wrap; gap: 8px; } .keys div { display: flex; gap: 8px; margin-left: auto; }
+  button { min-width: 56px; min-height: 48px; padding: 0 14px; border: 0; border-radius: 4px; background: #222225; font-weight: 550; cursor: pointer; font-variant-numeric: tabular-nums; } button:hover { background: #333338; }
+  .go { min-width: 96px; } .go, [aria-pressed='true'] { background: var(--ink); color: #0b0b0c; } .go:hover, [aria-pressed='true']:hover { background: #fff; }
+  @media (max-width: 480px) { .go { min-width: 80px; } button { min-width: 48px; padding: 0 10px; } .keys, .keys div { gap: 6px; } .keys div { margin-left: 0; width: 100%; } .keys div button { flex: 1; } .go { flex: 1; } }
+  @media (scripting: none) { input, .keys, output { display: none; } }
+</style>
+<script>
+  const FPS = 25;
+  for (const root of document.querySelectorAll<HTMLElement>('[data-replay]')) {
+    const $ = <T extends HTMLElement>(q: string) => root.querySelector<T>(q)!;
+    const clip = $<HTMLVideoElement>('[data-clip]'), jog = $<HTMLInputElement>('[data-jog]'), go = $('[data-go]');
+    const speeds = [...root.querySelectorAll<HTMLElement>('[data-speed]')];
+    let rate = 0.5;
+    const two = (n: number) => String(n).padStart(2, '0');
+    const show = (frame: number) => {
+      jog.value = String(frame);
+      const s = Math.floor(frame / FPS);
+      $('[data-time]').textContent = `${two(Math.floor(s / 60))}:${two(s % 60)}:${two(frame % FPS)}`;
+    };
+    const seek = (frame: number) => {
+      const to = Math.min(Number(jog.max), Math.max(0, frame));
+      clip.pause();
+      clip.currentTime = (to + 0.5) / FPS; // the middle of the frame, so rounding never lands on its neighbour
+      show(to);
+    };
+    const follow = () => { if (clip.paused) return; show(Math.min(Number(jog.max), Math.floor(clip.currentTime * FPS))); requestAnimationFrame(follow); };
+    clip.addEventListener('play', () => { go.textContent = 'Pause'; follow(); });
+    clip.addEventListener('pause', () => { go.textContent = 'Play'; });
+    clip.addEventListener('loadedmetadata', () => { jog.max = String(Math.max(1, Math.round(clip.duration * FPS) - 1)); });
+    go.addEventListener('click', () => { if (clip.paused) { clip.playbackRate = rate; clip.play().catch(() => {}); } else clip.pause(); });
+    jog.addEventListener('input', () => seek(Number(jog.value)));
+    root.addEventListener('click', (e) => {
+      const key = (e.target as HTMLElement).closest<HTMLElement>('button');
+      if (key?.dataset.step) seek(Number(jog.value) + Number(key.dataset.step));
+      if (key?.dataset.speed) { rate = Number(key.dataset.speed) / 100; clip.playbackRate = rate; speeds.forEach((s) => s.setAttribute('aria-pressed', String(s === key))); }
+    });
+    new IntersectionObserver(([e]) => { if (!e.isIntersecting) clip.pause(); }).observe(root);
+  }
+</script>

@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import StatusBar from '../components/StatusBar.astro';
+import Clip from '../components/Clip.astro';
 import { STATUS, features, generatedFrom } from '../data/ledger';
 import { BEFORE_RELEASE, PHASES } from '../data/phases';
 import { UPDATES } from '../data/updates';
@@ -15,6 +16,7 @@ const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en
 ---
 <Base title="Roadmap · FreeMix" description="What stands between FreeMix and a first release, where each of its nine phases is, and what changed recently." current="roadmap">
   <section class="top">
+    <Clip name="desk" still eager />
     <div class="wrap">
       <h1>The road to a first release</h1>
       <p class="lede">The features largely exist and pass tests on Linux with simulated equipment. Before a first release, FreeMix has to prove itself with graphics cards, cameras and people. There is no release date.</p>
@@ -34,7 +36,7 @@ const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en
 
   <section class="band">
     <div class="wrap">
-      <div class="head"><h2>The nine phases</h2><p class="lede">Work runs on all of them at once. Each light is one feature: lit works in tests, half is partly connected, empty is groundwork.</p></div>
+      <div class="head"><h2>The nine phases</h2><p class="lede">Work runs on all of them at once. Each mark is one feature: full works in tests, half is partly connected, empty is groundwork.</p></div>
       <ol class="phases">
         {PHASES.map((p) => {
           const rows = features.filter((f) => f.phase === p.n);
@@ -71,7 +73,7 @@ const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en
 </Base>
 
 <style>
-  .top { padding-block: clamp(90px, 15vh, 180px) clamp(60px, 7vw, 110px); background: linear-gradient(rgb(7 6 8 / 0.35), rgb(7 6 8 / 0.8) 55%, var(--bg-2)); }
+  .top { position: relative; isolation: isolate; padding-block: clamp(90px, 15vh, 180px) clamp(60px, 7vw, 110px); --shade: linear-gradient(rgb(11 11 12 / 0.35), rgb(11 11 12 / 0.8) 55%, var(--bg-2)); }
   .band { background: var(--bg); } .tint { background: var(--bg-2); }
 
   .top h1 { font-size: clamp(44px, 6.4vw, 104px); }
@@ -81,7 +83,7 @@ const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en
   @keyframes walk { from { stroke-dashoffset: 3; } to { stroke-dashoffset: -97; } }
   .map li { position: absolute; left: var(--x); top: var(--y); }
   .map a { position: absolute; display: block; translate: -50% -34px; width: 11.5em; text-align: center; text-decoration: none; font-size: 15px; line-height: 1.25; font-weight: 600; }
-  .map b { position: relative; display: grid; place-items: center; width: 68px; height: 68px; margin: 0 auto 10px; border-radius: 50%; font: 850 24px/1 var(--display); background: radial-gradient(closest-side, #0d0b0f 82%, transparent 83%), conic-gradient(var(--hot) calc(var(--p) * 1%), #3a3338 0); transition: scale 0.25s var(--ease); }
+  .map b { position: relative; display: grid; place-items: center; width: 68px; height: 68px; margin: 0 auto 10px; border-radius: 50%; font: 650 24px/1 var(--font); background: radial-gradient(closest-side, #0d0b0f 82%, transparent 83%), conic-gradient(var(--hot) calc(var(--p) * 1%), #3a3338 0); transition: scale 0.25s var(--ease); }
   .map a:hover b { scale: 1.16; } .map small { display: block; margin-top: 3px; font-size: 13px; font-weight: 450; color: var(--ink-2); }
   .top .lede { color: var(--ink); max-width: 38em; margin: 24px 0 0; }
   ul, ol { list-style: none; margin: 0; padding: 0; }
@@ -100,7 +102,7 @@ const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en
   .log ul { margin-top: 12px; display: grid; gap: 10px; max-width: 42em; color: var(--ink-2); font-size: 16px; }
   .log ul li { padding-left: 20px; position: relative; } .log ul li::before { content: ''; position: absolute; left: 0; top: 0.75em; width: 8px; height: 1px; background: var(--ink); }
   .src { margin: 40px 0 0; font-size: 15px; color: var(--ink-2); max-width: 46em; }
-  .phases h3 { font: 800 clamp(20px, 1.8vw, 26px)/1.1 var(--display); font-stretch: 125%; letter-spacing: -0.03em; } .phases .n { font: 850 clamp(20px, 1.8vw, 26px)/1.1 var(--display) !important; color: var(--hot) !important; }
+  .phases h3 { font: 650 clamp(20px, 1.8vw, 26px)/1.1 var(--font); letter-spacing: -0.03em; } .phases .n { font: 650 clamp(20px, 1.8vw, 26px)/1.1 var(--font) !important; color: var(--hot) !important; }
   @media (max-width: 1100px) {
     .map { height: auto; } .map svg { display: none; } .map ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 28px 14px; } .map li, .map a { position: static; translate: none; width: auto; }
   }

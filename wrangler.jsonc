@@ -2,8 +2,12 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "freemix-site",
   "compatibility_date": "2026-10-01",
-  // Static assets only: no Worker script runs, Cloudflare serves dist/ directly.
+  // Cloudflare serves dist/ directly. The Worker runs only for the paths in run_worker_first.
+  "main": "worker/index.js",
   "assets": {
+    "binding": "ASSETS",
+    // Safari needs byte ranges to play video, which static assets do not give.
+    "run_worker_first": ["/footage/*.mp4"],
     "directory": "./dist",
     "not_found_handling": "404-page"
   },
@@ -13,6 +17,6 @@
   "workers_dev": true,
   "preview_urls": true,
   // Worker Previews for non-master branches (Workers Builds runs `wrangler preview`).
-  // Static assets only, so previews need no settings beyond the top-level ones.
+  // They need no settings beyond the top-level ones.
   "previews": {}
 }

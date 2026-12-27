@@ -1,14 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
 import StatusBar from '../components/StatusBar.astro';
+import Clip from '../components/Clip.astro';
 import { AREAS, STATUS, STATUS_KEYS, features, generatedFrom, totals } from '../data/ledger';
 import { REPO } from '../data/site';
 const areas = Object.values(AREAS).map((a) => ({ ...a, rows: features.filter((f) => f.area.key === a.key) }));
 ---
 <Base title="Features and status · FreeMix" description={`All ${features.length} features FreeMix is building, with what works, how it was tested and what is still missing.`} current="features">
   <section class="top">
+    <Clip name="hero" still eager />
     <div class="wrap">
-      <h1>Every feature, lit or not</h1>
+      <h1>What works, and what does not yet</h1>
       <p class="lede">Every feature FreeMix is building has a record in the source code. Open a row to see what it must do, what has been shown, and what is left.</p>
       <StatusBar rows={features} legend />
     </div>
@@ -47,7 +49,7 @@ const areas = Object.values(AREAS).map((a) => ({ ...a, rows: features.filter((f)
 </Base>
 
 <style>
-  .top { padding-block: clamp(120px, 26vh, 300px) 64px; background: linear-gradient(transparent, rgb(7 6 8 / 0.86) 62%, var(--bg)); }
+  .top { position: relative; isolation: isolate; padding-block: clamp(120px, 26vh, 300px) 64px; --shade: linear-gradient(rgb(11 11 12 / 0.45), rgb(11 11 12 / 0.88) 62%, var(--bg)); }
   .top h1 { font-size: clamp(44px, 7vw, 112px); }
   .list, .filters { background: var(--bg); } .list { box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax); }
   .top .lede { color: var(--ink); max-width: 38em; margin: 24px 0 52px; }
@@ -67,7 +69,7 @@ const areas = Object.values(AREAS).map((a) => ({ ...a, rows: features.filter((f)
   dt { font-weight: 550; font-size: 15px; } dd { margin: 4px 0 0; max-width: 66ch; font-size: 16px; color: var(--ink-2); overflow-wrap: anywhere; } dd a { color: var(--ink); }
   .none { padding-top: 56px; font-size: 19px; } .none button { border: 0; background: none; padding: 10px 0; text-decoration: underline; cursor: pointer; }
   .src { margin: 0; padding-block: 48px 96px; color: var(--ink-2); font-size: 15px; max-width: 46em; }
-  :global(header) { background: linear-gradient(var(--bg) 60%, rgb(7 6 8 / 0.75)) !important; }
+  :global(header) { background: linear-gradient(var(--bg) 60%, rgb(11 11 12 / 0.75)) !important; }
   [hidden] { display: none !important; }
   @media (max-width: 860px) { .list section { grid-template-columns: minmax(0, 1fr); } h2 { position: static; } }
   @media (max-width: 640px) {

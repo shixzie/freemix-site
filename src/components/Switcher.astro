@@ -1,0 +1,60 @@
+---
+// A one-mix switcher on real footage. All six sources come from one video, footage/angles.mp4.
+import { url } from '../data/site';
+import { angles } from '../data/footage';
+const takes = [['cut', 'Cut', 'C'], ['fade', 'Fade', 'F'], ['wipe', 'Wipe', 'W'], ['slide', 'Slide', 'S']];
+const crop = (i: number) => `background-image:url(${url('footage/angles.jpg')});background-position:${(i % 3) * 50}% ${Math.floor(i / 3) * 100}%`;
+---
+<div class="sw" data-switcher role="group" aria-label="Switcher demo">
+  <video muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" src={url('footage/angles.mp4')} data-reel></video>
+  <div class="mons">
+    <figure class="pvw"><figcaption><b>Preview</b><span data-name="preview">{angles[1].name}</span></figcaption><div class="screen" style={crop(1)}><canvas width="960" height="540" data-screen="preview"></canvas></div></figure>
+    <figure class="pgm"><figcaption><b>Program</b><span data-name="program">{angles[0].name}</span></figcaption>
+      <div class="screen" style={crop(0)}><canvas width="960" height="540" data-screen="program"></canvas>
+        <div class="lower" data-title data-off aria-hidden="true"><b>Tonight on stage</b><span>Live from the main hall</span></div></div>
+    </figure>
+  </div>
+  <div class="mix">
+    {takes.map(([t, label, k]) => <button type="button" data-take={t} aria-keyshortcuts={k.toLowerCase()}>{label}<kbd aria-hidden="true">{k}</kbd></button>)}
+    <label class="tbar"><span aria-hidden="true">T-bar</span><input type="range" min="0" max="100" value="0" data-tbar aria-label="T-bar: move the transition by hand" /></label>
+    <button type="button" data-dsk aria-pressed="false" aria-keyshortcuts="t">Title<kbd aria-hidden="true">T</kbd></button>
+  </div>
+  <div class="bank" role="group" aria-label="Sources. Choose one for Preview.">
+    {angles.map((a, i) => <button type="button" data-src={i} aria-keyshortcuts={String(i + 1)} aria-pressed={String(i === 1)} class:list={{ live: i === 0 }}><i style={crop(i)}><canvas width="384" height="216"></canvas></i><span><b>{i + 1}</b><em>{a.name}</em></span></button>)}
+  </div>
+  <p class="sr" role="status" data-say></p>
+</div>
+<style>
+  .sw { position: relative; }
+  video { position: absolute; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
+  .mons { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); gap: clamp(10px, 1.4vw, 20px); align-items: end; }
+  figure { margin: 0; } figcaption { display: flex; justify-content: space-between; gap: 8px; padding-bottom: 8px; font-size: 15px; color: var(--ink-2); }
+  figcaption b { font-weight: 600; } .pvw b { color: var(--green); } .pgm b { color: #ff6a5e; }
+  .screen { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000 0 0 / 300% 200%; outline: 2px solid var(--green); } .pgm .screen { outline-color: var(--red); }
+  canvas { display: block; width: 100%; height: 100%; }
+  .lower { position: absolute; left: 5%; bottom: 8%; display: grid; justify-items: start; font-size: clamp(12px, 1.5vw, 21px); line-height: 1.2; clip-path: inset(0); transition: clip-path 0.5s var(--ease); }
+  .lower[data-off] { clip-path: inset(0 100% 0 0); }
+  .lower b { background: #fff; color: #0b0b0c; font-weight: 650; padding: 0.5em 0.8em; } .lower span { background: rgb(11 11 12 / 0.86); padding: 0.45em 0.8em; font-size: 0.8em; }
+  .mix { display: grid; grid-template-columns: repeat(4, minmax(0, 104px)) minmax(120px, 1fr) 124px; gap: 8px; margin-block: clamp(14px, 1.6vw, 22px); }
+  button { cursor: pointer; border: 0; padding: 0; }
+  .mix button { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 14px; border-radius: 4px; background: #222225; font-weight: 550; } .mix button:hover { background: #333338; }
+  .mix button:active, .mix button[data-held] { background: var(--red); color: #0b0b0c; } .mix [aria-pressed='true'] { background: var(--ink); color: #0b0b0c; }
+  kbd { font: 450 13px/1 var(--mono); opacity: 0.7; }
+  .tbar { display: flex; align-items: center; gap: 14px; padding-inline: 14px; font-size: 15px; color: var(--ink-2); }
+  .tbar input { appearance: none; flex: 1; height: 48px; margin: 0; background: linear-gradient(#3a3a3f, #3a3a3f) center / 100% 4px no-repeat; cursor: grab; touch-action: pan-y; }
+  .tbar input::-webkit-slider-thumb { appearance: none; width: 18px; height: 40px; border-radius: 3px; background: var(--ink); } .tbar input::-moz-range-thumb { width: 18px; height: 40px; border: 0; border-radius: 3px; background: var(--ink); }
+  .bank { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(8px, 1vw, 14px); }
+  .bank button { background: none; text-align: left; } .bank i { display: block; aspect-ratio: 16 / 9; background: #000 0 0 / 300% 200%; outline: 1px solid var(--line-2); }
+  .bank button:hover i { outline: 2px solid var(--ink); } .bank [aria-pressed='true'] i { outline: 3px solid var(--green) !important; } .bank .live i { outline: 3px solid var(--red) !important; }
+  .bank span { display: flex; gap: 8px; padding-top: 9px; font-size: 15px; } .bank b { font-weight: 450; color: var(--ink-2); } .bank em { font-style: normal; }
+  @media (max-width: 760px) {
+    .mons { grid-template-columns: minmax(0, 1fr); } .pgm { order: -1; } .pvw { display: grid; grid-template-columns: 46% minmax(0, 1fr); gap: 14px; align-items: center; } .pvw figcaption { order: 1; display: grid; padding: 0; }
+    .mix { grid-template-columns: repeat(4, minmax(0, 1fr)); } .mix > button { justify-content: center; padding: 0; } kbd { display: none; } .tbar { grid-column: 1 / 4; padding-inline: 4px; } 
+    .bank { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 10px; } .bank span { font-size: 14px; gap: 6px; }
+  }
+  @media (scripting: none) { .mix { display: none; } }
+</style>
+<script>
+  import { initSwitcher } from '../scripts/switcher';
+  document.querySelectorAll<HTMLElement>('[data-switcher]').forEach(initSwitcher);
+</script>

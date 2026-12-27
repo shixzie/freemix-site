@@ -1,9 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
+import Clip from '../components/Clip.astro';
+import Switcher from '../components/Switcher.astro';
+import Replay from '../components/Replay.astro';
 import Patch from '../components/Patch.astro';
 import Guests from '../components/Guests.astro';
 import StatusBar from '../components/StatusBar.astro';
 import { REPO, url } from '../data/site';
+import { has } from '../data/footage';
 import { AREAS, STATUS, features, generatedFrom, stats, totals } from '../data/ledger';
 
 const row = (id: string) => url(`features/#${id}`);
@@ -31,75 +35,46 @@ blood pkg fetch
 blood build --db "$TMPDIR/freemix-db" freemix_cli_main.main -o dist/freemix-cli
 dist/freemix-cli demo demo.freemix program.ppm
 dist/freemix-cli status demo.freemix`;
-const cams = ['Wide', 'Singer', 'Guitar', 'Drums', 'Crowd'];
-const looks = [['Ember', '#ff3b14', '#ff9a2b'], ['Ice', '#1aa6ff', '#bfeaff'], ['Volt', '#b6ff1f', '#00c27a']];
-const faders = [{ k: 'beams', t: 'Beams', v: 100 }, { k: 'wall', t: 'LED wall', v: 100 }, { k: 'crowd', t: 'Crowd light', v: 0 }, { k: 'hype', t: 'Crowd energy', v: 40 }];
 const areas = Object.values(AREAS).map((a) => ({ ...a, rows: features.filter((f) => f.area.key === a.key) }));
 ---
-<Base live title="FreeMix: open software for live production" description="FreeMix is open software for live production, in development. Direct a 3D concert in your browser: cut between five cameras, change the lights, and play a short directing game.">
-  <canvas id="venue" aria-hidden="true"></canvas>
-
-  <section class="hero" data-hero data-place="live">
-    <div class="wrap title">
-      <h1>Call<br />the show</h1>
-      <p class="lede">FreeMix is open software for live production: cameras, sound, titles, replay, recording and streaming. This concert runs in your browser, and you direct it.</p>
-      <div class="actions"><button type="button" class="btn solid" data-play>Play the show</button><a class="btn" href={url('features/')}>See what works</a></div>
-      <p class="state">In development. There is no release to download yet.</p>
-    </div>
-
-    <div class="hud" aria-hidden="true">
-      <p class="display points" data-score>0</p>
-      <p class="display call" data-call></p>
-      <p class="run" data-streak></p>
-      <p class="display pop" data-pop></p>
-    </div>
-
-    <div class="end" role="dialog" aria-modal="false" aria-labelledby="end-h">
-      <h2 id="end-h" data-end-title>Great show</h2>
-      <p class="display total" data-end-score>0</p>
-      <p data-end-text></p>
-      <div class="actions"><button type="button" class="btn solid" data-play data-again>Play again</button><button type="button" class="btn" data-close>Back to the venue</button></div>
-    </div>
-
-    <div class="desk wrap" data-cams>
-      <div class="cams" role="group" aria-label="Cameras">
-        {cams.map((c, i) => <button type="button" data-cam={i} aria-pressed={String(i === 0)} aria-keyshortcuts={String(i + 1)}><i></i><span><b>{i + 1}</b> {c}</span></button>)}
-      </div>
-      <div class="tools">
-        <p class="on">On air: <b data-air>Wide</b></p>
-        <div class="looks" role="group" aria-label="Lights">{looks.map(([n, a, b], i) => <button type="button" data-look={i} aria-pressed={String(i === 0)} style={`--a:${a};--b:${b}`}>{n}</button>)}</div>
-        <button type="button" class="tool" data-fire>Fire pyro</button>
-        <button type="button" class="tool" data-pause aria-pressed="false">Pause</button>
-        <button type="button" class="tool game" data-mute aria-pressed="false">Sound on</button>
-        <button type="button" class="tool game" data-stop>Stop the show</button>
-        <p class="tip"><span>Keys 1 to 5 cut between cameras. </span>This is a 3D demo, not the FreeMix app.</p>
-      </div>
-      <p class="sr" role="status" data-say></p>
+<Base over title="FreeMix: open software for live production" description="FreeMix is open software for live production, in development: switching, sound, titles, replay, recording and streaming. See what works today, and try a switcher on real footage.">
+  <section class="hero">
+    <Clip name="hero" eager />
+    <div class="wrap">
+      <h1>Open software for live production</h1>
+      <p class="lede">Cameras, sound, titles, replay, recording and streaming, run by one engine that you can control from anywhere in the building.</p>
+      <div class="actions"><a class="btn solid" href={url('features/')}>See what works</a><a class="btn" href={REPO} rel="noopener">View the source</a></div>
+      <p class="state"><span>In development. There is no release to download yet.</span>{has('hero') && <button type="button" data-pause>Pause video</button>}</p>
     </div>
   </section>
 
-  <section class="shade" data-place="patch">
+  {has('angles') && <section class="shade">
+    <div class="wrap">
+      <div class="head"><h2>Put it on Preview. Take it to Program.</h2><p class="lede">Choose a source, then cut, fade, wipe or slide to it. Or move the T-bar yourself.</p></div>
+      <Switcher />
+      <p class="note demo"><span>A demo in your browser with stock footage, not a picture of the FreeMix app. <a href={row('SW-001')}>Switching status</a></span><button type="button" data-pause>Pause video</button></p>
+    </div>
+  </section>}
+
+  <section class="shade">
     <div class="wrap">
       <div class="head"><h2>Everything in. Everything out.</h2><p class="lede">Cameras, files and network streams meet in one engine. Send any of them to Preview, into a scene, or out again.</p></div>
       <Patch />
     </div>
   </section>
 
-  <section class="replay" data-place="replay" data-orbit>
-    <div class="wrap">
+  {has('replay') && <section class="shade">
+    <div class="wrap two wide">
+      <Replay />
       <div class="copy">
-        <h2>Hold that moment</h2>
-        <p class="lede">Drag to walk around it. Replay in FreeMix records the cameras you choose while the show goes on. Mark an event, step through it, and put it back on Program in slow motion.</p>
-        <p class="note">FreeMix replays the angles its cameras recorded; walking around is a trick of this 3D demo. Two 720p cameras have been measured together. Eight is the goal. <a href={row('OR-012')}>Replay status</a></p>
-      </div>
-      <div class="jog">
-        <label><span>Time</span><input type="range" min="0" max="64" value="22" data-jog /><output data-jog-out>Frame 23</output></label>
-        <label><span>Angle</span><input type="range" min="-180" max="180" value="-29" data-turn /><output data-turn-out>-29°</output></label>
+        <h2>Play it back while it is still happening</h2>
+        <p class="lede">Replay records the cameras you choose while the show goes on. Mark an event, step through it, and put it back on Program in slow motion.</p>
+        <p class="note">Two 720p cameras have been measured together. Eight is the goal. <a href={row('OR-012')}>Replay status</a></p>
       </div>
     </div>
-  </section>
+  </section>}
 
-  <section class="shade" data-place="guests">
+  <section class="shade">
     <div class="wrap two">
       <div class="copy">
         <h2>Everyone hears everyone else</h2>
@@ -111,12 +86,10 @@ const areas = Object.values(AREAS).map((a) => ({ ...a, rows: features.filter((f)
     </div>
   </section>
 
-  <section class="console" data-place="desk">
+  <section class="console">
+    <Clip name="desk" />
     <div class="wrap">
-      <div class="head"><h2>Take the desk</h2><p class="lede">These faders move the real lights behind them. FreeMix itself takes orders from a browser, a control surface, a script or an AI agent, and they all send the same commands.</p></div>
-      <div class="faders" role="group" aria-label="Faders for the 3D venue">
-        {faders.map((f) => <label><input type="range" min="0" max="100" value={f.v} data-level={f.k} /><span>{f.t}</span></label>)}
-      </div>
+      <div class="head"><h2>Run it your way</h2><p class="lede">A browser, a control surface, a script or an AI agent. They all send FreeMix the same commands.</p></div>
       <dl class="ways">
         {control.map((c) => <div><dt>{c.t}</dt><dd>{c.d}</dd></div>)}
         <div><dt>AI agents</dt><dd>They connect through the Model Context Protocol. An agent can only read until you name the project and grant it an area, such as switching or audio.</dd></div>
@@ -124,26 +97,26 @@ const areas = Object.values(AREAS).map((a) => ({ ...a, rows: features.filter((f)
     </div>
   </section>
 
-  <section class="shade facts" data-place="facts">
+  <section class="shade facts">
     <div class="wrap">
       <div class="head"><h2>Measured, not promised</h2><p class="lede">From test runs of the built engine on Linux, with generated cameras. Each links to its conditions and to what is still unproven.</p></div>
-      <ul>{measured.map((m) => <li><strong class="display">{m.n}</strong><p>{m.t}</p><a href={row(m.id)}>How it was tested<span class="sr">: {m.n}</span></a></li>)}</ul>
+      <ul>{measured.map((m) => <li><strong>{m.n}</strong><p>{m.t}</p><a href={row(m.id)}>How it was tested<span class="sr">: {m.n}</span></a></li>)}</ul>
     </div>
   </section>
 
-  <section class="shade" data-place="ledger">
+  <section class="shade">
     <div class="wrap">
-      <div class="head"><h2>{totals.exercised} of {features.length} lit</h2><p class="lede">FreeMix aims to cover the full feature set of vMix 29 Pro and Max, plus tools for live visuals. Every light is one feature. Lit means it works in tests, half means partly connected, dark means groundwork.</p></div>
+      <div class="head"><h2>{totals.exercised} of {features.length} features work in tests</h2><p class="lede">FreeMix aims to cover the full feature set of vMix 29 Pro and Max, plus tools for live visuals. Every square is one feature: full works in tests, half is partly connected, empty is groundwork.</p></div>
       <div class="board" data-board>
         {areas.map((a) => <div><h3 id={`b-${a.key}`}>{a.label}</h3><ul aria-labelledby={`b-${a.key}`}>{a.rows.map((f) => <li><a class={f.status} href={row(f.id)} data-name={f.capability} data-state={STATUS[f.status].label}><span class="sr">{f.capability}: {STATUS[f.status].label}</span></a></li>)}</ul></div>)}
       </div>
-      <p class="name" data-name-out aria-hidden="true">Point at a light to see what it is.</p>
+      <p class="name" data-name-out aria-hidden="true">Point at a square to see what it is.</p>
       <dl class="platforms">{platforms.map((p) => <div><dt><span class={`lamp ${p.s}`}></span>{p.p}</dt><dd>{p.w}</dd></div>)}</dl>
       <div class="actions"><a class="btn solid" href={url('features/')}>Browse all features</a><a class="btn" href={url('roadmap/')}>Read the roadmap</a></div>
     </div>
   </section>
 
-  <section class="shade build" data-place="build">
+  <section class="shade build">
     <div class="wrap two">
       <div class="copy">
         <h2>Build it from source</h2>
@@ -157,74 +130,20 @@ const areas = Object.values(AREAS).map((a) => ({ ...a, rows: features.filter((f)
 </Base>
 
 <style>
-  #venue { position: fixed; inset: 0; width: 100%; height: 100%; height: 100lvh; z-index: 0; opacity: 0; transition: opacity 0.8s; }
-  :global(.live) #venue { opacity: 1; }
-  section { position: relative; z-index: 1; }
+  section { position: relative; isolation: isolate; }
+  .hero { min-height: min(100svh, 1100px); display: flex; align-items: flex-end; padding-block: 120px clamp(28px, 4.5vh, 56px); }
+  .hero { --shade: linear-gradient(rgb(11 11 12 / 0.6), rgb(11 11 12 / 0.1) 28%, rgb(11 11 12 / 0.82) 88%); }
+  .hero h1 { max-width: 9.5em; } .hero .lede { max-width: 33em; margin: 22px 0 30px; color: var(--ink); }
+  .state, .demo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; margin: 26px 0 0; font-size: 15px; }
+  .state button, .demo button { min-height: 44px; padding: 0; border: 0; background: none; font-weight: 550; text-decoration: underline; text-underline-offset: 0.25em; cursor: pointer; }
+  .console { padding-block: clamp(120px, 16vw, 260px) clamp(72px, 8vw, 120px); } .console { --shade: linear-gradient(rgb(11 11 12 / 0.35), rgb(11 11 12 / 0.9) 72%); }
+  .console .lede, .console dd { color: var(--ink); } .two.wide { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 
-  /* First screen */
-  .hero { height: 100svh; min-height: 620px; display: flex; flex-direction: column; justify-content: space-between; padding-top: 68px; overflow: clip; }
-  .title::before { content: ''; position: absolute; z-index: -1; pointer-events: none; inset: -68px auto -40px 50%; width: 100vw; translate: -50% 0; background: linear-gradient(90deg, rgb(7 6 8 / 0.84), rgb(7 6 8 / 0.42) 38%, transparent 62%); mask: linear-gradient(#000 calc(100% - 90px), transparent); }
-  .title { position: relative; width: 100%; flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; transition: opacity 0.3s, translate 0.4s var(--ease); }
-  .title .lede { max-width: 27em; margin: 26px 0 28px; color: var(--ink); }
-  :global(.no-venue) :is(.desk, .jog, .faders, [data-play]) { display: none; }
-  .state { margin: 18px 0 0; font-size: 15px; color: var(--ink-2); }
-
-  .desk { width: 100%; padding-bottom: 20px; }
-  .cams { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(4px, 0.8vw, 12px); padding-inline: 1.2%; }
-  .cams button { position: relative; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; border-radius: 0; }
-  .cams i { display: block; aspect-ratio: 16 / 9; transform: skewX(-8deg); box-shadow: 0 0 0 1px var(--line-2); transition: box-shadow 0.12s; }
-  .cams span { position: absolute; left: 6px; bottom: 7px; padding: 2px 9px; font-size: 14px; font-weight: 600; line-height: 1.5; background: rgb(7 6 8 / 0.78); transform: skewX(-8deg); } .cams b { font-weight: 700; margin-right: 3px; }
-  .cams button:hover i { box-shadow: 0 0 0 2px var(--ink); }
-  .cams button[aria-pressed='true'] i { box-shadow: 0 0 0 3px var(--red), 0 0 34px -4px var(--red); }
-  .cams button[aria-pressed='true'] span { background: var(--red); color: #070608; }
-  .cams button[data-called] i { box-shadow: 0 0 0 calc(3px + (1 - var(--near)) * 26px) color-mix(in srgb, var(--green) calc(35% + var(--near) * 65%), transparent); transition: none; }
-  .cams button[data-called] span { background: var(--green); color: #070608; }
-  .cams button:focus-visible { outline: 0; } .cams button:focus-visible i { outline: 3px solid var(--hot-2); outline-offset: 5px; }
-
-  .tools { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin-top: 16px; font-size: 15px; }
-  .tools::before { content: ''; position: absolute; z-index: -1; inset: -8px auto -20px 50%; width: 100vw; translate: -50% 0; background: rgb(7 6 8 / 0.86); }
-  .tools p { margin: 0; } .on { min-width: 8.4em; } .on b { color: #ff6a5e; }
-  .tip { margin-left: auto !important; color: var(--ink-2); }
-  .tool, .looks button { min-height: 44px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 4px; background: rgb(7 6 8 / 0.6); font-weight: 550; cursor: pointer; } .tool:hover, .looks button:hover { border-color: var(--ink); }
-  .tool:active { background: var(--ink); color: #070608; }
-  .looks { display: flex; gap: 4px; } .looks button { display: flex; align-items: center; gap: 9px; } .looks button::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: linear-gradient(120deg, var(--a) 50%, var(--b) 50%); } .looks button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #070608; }
-  .game { display: none; }
-
-  /* While the game runs */
-  .hud, .end { position: absolute; inset: 68px 0 0; pointer-events: none; opacity: 0; visibility: hidden; }
-  .hud p { margin: 0; } .points { position: absolute; right: var(--gutter); top: 6px; font-size: clamp(38px, 5vw, 76px); line-height: 1; font-variant-numeric: tabular-nums; }
-  .run { position: absolute; right: var(--gutter); top: clamp(48px, 5.8vw, 88px); font-weight: 600; font-size: 18px; color: var(--hot-2); }
-  .call { position: absolute; left: var(--gutter); top: 6px; font-size: clamp(30px, 5vw, 76px); line-height: 1; color: var(--green); text-shadow: 0 2px 30px #070608; }
-  .pop { position: absolute; left: 0; right: 0; top: 34%; text-align: center; font-size: clamp(48px, 9vw, 140px); line-height: 1; opacity: 0; text-shadow: 0 4px 60px rgb(7 6 8 / 0.7); } .pop[data-pop='miss'] { color: #ff6a5e; }
-  :global([data-game='on']) .hud { opacity: 1; visibility: visible; }
-  :global([data-game='on']) .title, :global([data-game='over']) .title { opacity: 0; translate: -30px 0; visibility: hidden; }
-  :global([data-game='on']) .game { display: block; } :global([data-game='on']) :is(.looks, [data-fire], [data-pause], .tip) { display: none; }
-  .end { inset: 68px 0 auto; padding: clamp(20px, 5vh, 70px) var(--gutter); max-width: 760px; margin-left: max(0px, (100vw - 1440px) / 2); }
-  .end::before { content: ''; position: absolute; z-index: -1; inset: -68px -30vw -60px -50vw; background: radial-gradient(closest-side, rgb(7 6 8 / 0.9) 40%, transparent); }
-  .end .total { margin: 14px 0; font-size: clamp(64px, 11vw, 168px); line-height: 0.9; color: var(--hot); } .end p { font-size: 18px; margin: 0 0 24px; }
-  :global([data-game='over']) .end { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.4s; }
-
-  /* Sections over the venue */
-  .shade { padding-block: clamp(90px, 11vw, 180px); background: linear-gradient(transparent, rgb(7 6 8 / 0.78) 140px calc(100% - 140px), transparent); }
+  .shade { padding-block: clamp(90px, 11vw, 180px); border-top: 1px solid var(--line); }
   .head { max-width: 58rem; } .head .lede { max-width: 40rem; }
   .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 100px); align-items: center; }
   .copy h2 { margin-bottom: 24px; } .copy > p { margin: 0 0 16px; max-width: 34em; } .copy .note, .note { font-size: 15px; color: var(--ink-2); } .note a, .copy a { color: var(--ink); }
 
-  .replay { min-height: 135svh; cursor: grab; touch-action: pan-y; user-select: none; }
-  .replay::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(7 6 8 / 0.8), rgb(7 6 8 / 0.3) 40%, transparent 60%); mask: linear-gradient(transparent, #000 220px calc(100% - 220px), transparent); }
-  .replay:active { cursor: grabbing; }
-  .replay .wrap { position: sticky; top: 0; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 36px; padding-block: 90px 40px; }
-  .replay .copy { max-width: 560px; } .replay .lede { color: var(--ink); }
-  .jog { display: grid; gap: 2px; max-width: 560px; }
-  .jog label { display: grid; grid-template-columns: 56px minmax(0, 1fr) 84px; gap: 14px; align-items: center; font-weight: 550; } .jog output { font-weight: 450; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-  .jog input { appearance: none; height: 44px; margin: 0; cursor: ew-resize; background: repeating-linear-gradient(90deg, var(--line-2) 0 2px, transparent 2px calc((100% - 2px) / 32)) center / 100% 16px no-repeat; }
-  .jog input::-webkit-slider-thumb { appearance: none; width: 12px; height: 38px; background: var(--ink); transform: skewX(-8deg); } .jog input::-moz-range-thumb { width: 12px; height: 38px; border: 0; border-radius: 0; background: var(--ink); }
-
-  .console { padding-block: clamp(100px, 12vw, 190px); background: linear-gradient(transparent, rgb(7 6 8 / 0.55) 160px 45%, rgb(7 6 8 / 0.9) 70% calc(100% - 140px), transparent); }
-  .faders { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(100%, 640px); padding: 26px 10px 18px; background: linear-gradient(#232127, #151318); border-radius: 8px; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 40px 80px -20px #000; }
-  .faders label { display: grid; justify-items: center; gap: 10px; font-size: clamp(13px, 1.3vw, 15px); font-weight: 550; text-align: center; line-height: 1.25; }
-  .faders input { appearance: none; writing-mode: vertical-lr; direction: rtl; width: 64px; height: 230px; margin: 0; cursor: ns-resize; touch-action: none; background: linear-gradient(#000, #000) center / 6px 100% no-repeat, repeating-linear-gradient(0deg, var(--line-2) 0 1px, transparent 1px calc((100% - 1px) / 10)) center / 40px calc(100% - 44px) no-repeat; }
-  .faders input::-webkit-slider-thumb { appearance: none; width: 46px; height: 44px; border-radius: 4px; background: linear-gradient(#4d4953, #1f1c22 46%, var(--hot) 46% 54%, #1f1c22 54%, #37333d); box-shadow: 0 8px 14px #000, inset 0 1px 0 rgb(255 255 255 / 0.3); } .faders input::-moz-range-thumb { width: 46px; height: 44px; border: 0; border-radius: 4px; background: linear-gradient(#4d4953, #1f1c22 46%, var(--hot) 46% 54%, #1f1c22 54%, #37333d); box-shadow: 0 8px 14px #000; }
   dl, dd { margin: 0; } dt { font-weight: 600; } dd { color: var(--ink-2); font-size: 16px; line-height: 1.55; }
   .ways { margin-top: clamp(56px, 7vw, 110px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 236px), 1fr)); gap: 32px 36px; } .ways dt { font-size: 19px; margin-bottom: 6px; }
 
@@ -233,50 +152,26 @@ const areas = Object.values(AREAS).map((a) => ({ ...a, rows: features.filter((f)
 
   .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 34px 44px; } .board h3 { margin-bottom: 12px; font-size: 17px; }
   .board ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-  .board a { display: block; width: 36px; height: 36px; border: 1px solid var(--line-2); transform: skewX(-8deg); background: rgb(7 6 8 / 0.6); transition: transform 0.2s var(--ease); }
-  .board .exercised { background: var(--hot); border-color: var(--hot); box-shadow: 0 0 22px -5px var(--hot); } .board .adapter { background: linear-gradient(0deg, var(--ink-2) 50%, transparent 50%); border-color: var(--ink-2); }
-  .board a:hover, .board a:focus-visible { transform: skewX(-8deg) scale(1.22); background-color: var(--ink); }
+  .board a { display: block; width: 36px; height: 36px; border: 1px solid var(--line-2); background: rgb(11 11 12 / 0.6); transition: transform 0.2s var(--ease); }
+  .board .exercised { background: var(--hot); border-color: var(--hot); } .board .adapter { background: linear-gradient(0deg, var(--ink-2) 50%, transparent 50%); border-color: var(--ink-2); }
+  .board a:hover, .board a:focus-visible { transform: scale(1.22); background-color: var(--ink); }
   .name { min-height: 3.2em; margin: 26px 0 40px; font-size: 18px; }
   .platforms { margin-bottom: 40px; } .platforms > div { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 4px 40px; padding-block: 18px; border-top: 1px solid var(--line); } .platforms dt { display: flex; align-items: center; gap: 12px; } .platforms dd { max-width: 46em; }
 
-  .build { padding-bottom: clamp(90px, 10vw, 160px); background: linear-gradient(transparent, rgb(7 6 8 / 0.88) 140px, #070608); }
-  .term { position: relative; background: #0d0b0f; border: 1px solid var(--line); border-radius: 4px; } .term pre { padding: 64px 26px 28px; line-height: 2; }
-  .term button { position: absolute; right: 10px; top: 10px; min-height: 44px; padding: 0 16px; border: 1px solid var(--line-2); border-radius: 4px; background: none; font-size: 15px; font-weight: 550; cursor: pointer; } .term button:hover { background: var(--ink); color: #070608; }
+  .term { position: relative; background: var(--bg-2); border: 1px solid var(--line); border-radius: 4px; } .term pre { padding: 64px 26px 28px; line-height: 2; }
+  .term button { position: absolute; right: 10px; top: 10px; min-height: 44px; padding: 0 16px; border: 1px solid var(--line-2); border-radius: 4px; background: none; font-size: 15px; font-weight: 550; cursor: pointer; } .term button:hover { background: var(--ink); color: #0b0b0c; }
 
   @media (max-width: 1000px) {
-    .two { grid-template-columns: minmax(0, 1fr); }
+    .two, .two.wide { grid-template-columns: minmax(0, 1fr); }
     .facts li { grid-template-columns: minmax(0, 1fr); } .facts a { width: fit-content; }
-    .tip { width: 100%; margin: 0 !important; }
-    .title::before { background: linear-gradient(0deg, rgb(7 6 8 / 0.9) 20%, rgb(7 6 8 / 0.5) 62%, transparent 80%); inset-block: 0 -40px; }
-    .title { justify-content: flex-end; padding-bottom: 26px; }
-    .replay::before { background: linear-gradient(transparent 25%, rgb(7 6 8 / 0.88) 60%); } .replay .wrap { justify-content: flex-end; gap: 14px; }
   }
   @media (max-width: 600px) {
-    .cams span { left: 0; right: 0; bottom: -25px; padding: 1px 0; text-align: center; font-size: 12px; transform: none; } .cams b { display: none; } .cams { margin-bottom: 28px; }
-    .tools { gap: 6px; margin-top: 12px; } .on, .looks button::before { display: none; } .tool, .looks button { padding: 0 11px; font-size: 14px; } .tip { font-size: 13px; }
-    .cams i { aspect-ratio: 5 / 6; } .tip span { display: none; } .title .btn { min-height: 48px; padding-inline: 18px; font-size: 16px; } .title .actions { gap: 8px; }
-    .title { padding-bottom: 14px; } .title .lede { margin: 14px 0 16px; font-size: 16px; line-height: 1.42; } .state { margin-top: 12px; font-size: 14px; }
-    .faders input { height: 180px; } .platforms > div { grid-template-columns: minmax(0, 1fr); }
-    .replay h2 { margin-bottom: 14px; } .replay .note { font-size: 14px; }
+    .hero { --shade: linear-gradient(rgb(11 11 12 / 0.5), rgb(11 11 12 / 0.15) 30%, rgb(11 11 12 / 0.9) 75%); }
+    .hero .btn { flex: 1 1 auto; padding-inline: 18px; } .platforms > div { grid-template-columns: minmax(0, 1fr); }
   }
-  @media (max-height: 760px) and (min-width: 1001px) { .title h1 { font-size: clamp(44px, 13vh, 100px); } .title .lede { margin: 18px 0; } .cams { padding-inline: 12%; } }
-  @media (scripting: none) { .desk, .jog, .faders, [data-play], .name { display: none !important; } }
+  @media (scripting: none) { [data-pause], .name { display: none; } }
 </style>
 <script>
-  // The venue is large, so it loads after the page can be read.
-  const canvas = document.querySelector<HTMLCanvasElement>('#venue')!;
-  const start = async () => {
-    try {
-      const { direct } = await import('../scripts/venue/director');
-      const venue = direct(canvas);
-      if (import.meta.env.DEV) Object.assign(window, { venue });
-    } catch (error) {
-      document.documentElement.classList.add('no-venue'); // no WebGL: the still picture stays
-      console.warn('The 3D venue could not start.', error);
-    }
-  };
-  if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 1200 }); else setTimeout(start, 200);
-
   const board = document.querySelector<HTMLElement>('[data-board]')!, nameOut = document.querySelector('[data-name-out]')!;
   const show = (e: Event) => { const a = (e.target as HTMLElement).closest<HTMLElement>('a'); if (a) nameOut.textContent = `${a.dataset.name}. ${a.dataset.state}.`; };
   board.addEventListener('pointerover', show); board.addEventListener('focusin', show);
