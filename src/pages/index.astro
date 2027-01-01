@@ -12,22 +12,23 @@ import { AREAS, STATUS, features, generatedFrom, stats, totals } from '../data/l
 
 const row = (id: string) => url(`features/#${id}`);
 const measured = [
-  { n: '11–54 ms', t: 'from a click in the browser control room to the picture on Program, over nine three-minute shows.', id: 'RC-007' },
-  { n: '≈ 60,700', t: 'edits made while the daemon was killed 1,520 times. None was lost.', id: 'RC-012' },
-  { n: '108 of 108', t: 'replays were exact at 50, 100 and 200% speed, while two cameras kept recording.', id: 'OR-012' },
-  { n: '1.2 s', t: 'from Program to a web player with low-latency HLS. Ordinary HLS took 7.1 s.', id: 'OR-007' },
+  { n: '11–54 ms', t: 'from a click in the browser control room to the picture on Program, over nine three-minute shows. Measured on 24 December; that log is lost, and the figure is to be taken again.', id: 'RC-007' },
+  { n: '≈ 60,700', t: 'edits in earlier crash tests, while the daemon was killed 1,520 times. None was lost.', id: 'RC-012' },
+  { n: '108 of 108', t: 'replays were exact at 50, 100 and 200% speed, while two 720p cameras kept recording.', id: 'OR-012' },
+  { n: '1.2 s', t: 'from Program to a web player with low-latency HLS. Ordinary HLS took 7.1 s. The ladder script has no passing run on this version.', id: 'OR-007' },
 ];
 const control = [
   { t: 'Browser control room', d: 'Switcher, mixer, tally, titles, replay, guests and a drawing page, served by the daemon and split by role.' },
   { t: 'Desks and keys', d: 'Profiles for Mackie, HUI, X-Touch, APC mini, Launchpad, Shuttle and Stream Deck, plus OSC and MIDI learn. Tested against software stand-ins so far.' },
-  { t: 'vMix tools', d: 'It answers 662 of the 775 vMix functions, so tools such as Bitfocus Companion can drive it.' },
+  { t: 'vMix tools', d: 'It maps 684 of the 775 vMix functions, so tools such as Bitfocus Companion can drive it. The other 91 are refused with a reason.' },
   { t: 'Command line and API', d: 'Every action is a command with a receipt. Sending the same one twice does it once.' },
 ];
 const platforms = [
   { p: 'Linux, x64', s: 'exercised', w: 'Built and tested. Packages have been tried on Debian 12 and 13, Ubuntu 24.04 and Fedora 43.' },
-  { p: 'macOS, Apple silicon', s: 'adapter', w: 'In progress. The graphics and video parts pass their tests on an M5. No full show has been run, and nobody has operated the studio app yet.' },
+  { p: 'Linux, arm64', s: 'adapter', w: 'In progress. The virtual microphone was tried with a small picture. Whole shows have not been tested.' },
+  { p: 'macOS, Apple silicon', s: 'adapter', w: 'In progress. Metal and Vulkan picture tests and VideoToolbox trials pass on an M5. No full show has been run, and nobody has operated the studio app yet.' },
   { p: 'Windows', s: 'blocked', w: 'Untested.' },
-  { p: 'Graphics cards', s: 'adapter', w: 'In progress. On Linux every picture is drawn on the CPU today, and heavy 1080p scenes miss their frame rate.' },
+  { p: 'Graphics cards', s: 'adapter', w: 'In progress. On Linux every picture that goes on air is drawn on the CPU today, and heavy 1080p scenes miss their frame rate. No person has run the GPU path on hardware.' },
 ] as const;
 const build = `git clone ${REPO}
 cd freemix/blood
@@ -69,7 +70,7 @@ const areas = Object.values(AREAS).map((a) => ({ ...a, rows: features.filter((f)
       <div class="copy">
         <h2>Play it back while it is still happening</h2>
         <p class="lede">Replay records the cameras you choose while the show goes on. Mark an event, step through it, and put it back on Program in slow motion.</p>
-        <p class="note">Two 720p cameras have been measured together. Eight is the goal. <a href={row('OR-012')}>Replay status</a></p>
+        <p class="note">Two 720p cameras have been stored together. Eight cameras have been recorded only as tiny synthetic pictures. Full-size capture from eight is still open. <a href={row('OR-012')}>Replay status</a></p>
       </div>
     </div>
   </section>}
@@ -80,7 +81,7 @@ const areas = Object.values(AREAS).map((a) => ({ ...a, rows: features.filter((f)
         <h2>Everyone hears everyone else</h2>
         <p class="lede">People join from Chrome or Firefox with a link, or by phone. A lobby lets the producer admit, mute and message them.</p>
         <p>Everyone gets a return feed with their own voice taken out. In tests with four browsers and four phones, each person heard the other seven. Choose someone to hear as them.</p>
-        <p class="note">Safari and real phone carriers are untested. <a href={row('RC-001')}>Guest status</a></p>
+        <p class="note">Safari, real phone carriers and eight-guest capacity on this build are untested. <a href={row('RC-001')}>Guest status</a></p>
       </div>
       <Guests />
     </div>
