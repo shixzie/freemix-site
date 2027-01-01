@@ -11,6 +11,17 @@ export interface Update {
 
 export const UPDATES: Update[] = [
   {
+    date: '2026-12-31',
+    range: 'c1f7846..ff7c141',
+    title: 'Live visuals leave the ground, and Studio gets more of the show',
+    items: [
+      'Nine live-visual rows left groundwork. The beat clock, parameter modulation, clip deck, audio analysis and Art-Net/sACN lighting now work in tests. FFGL plug-ins, ISF shaders, projection mapping and PipeWire texture sharing are partly connected. Ableton Link is still later: it needs a licence decision.',
+      'vMix’s web and TCP interfaces now map 684 of 775 functions. A take waits if Preview has changed. Studio gained replay guards, grid editing, a plugin editor button, an alert line on every page, and live controls.',
+      'A Linux camera can be found again by its serial number. SRT can send HEVC. Stream credentials stay off disk during encoder startup. The tree now builds with Blood 0.0.28, protocol 2.203.',
+      'On this version several earlier measurements have no fresh pass: the 11 to 54 ms control-room click, the HLS ladder on a small machine, and eight-guest capacity. The ledger says so on those rows.',
+    ],
+  },
+  {
     date: '2026-12-26',
     range: '45d55f5..c1f7846',
     title: 'Smoother guests, and first steps on the graphics card',
